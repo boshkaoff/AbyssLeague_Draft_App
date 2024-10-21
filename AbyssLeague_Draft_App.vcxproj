@@ -133,12 +133,14 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="core\app.cpp" />
+    <ClCompile Include="gui\custom_elements\MiniButton.cpp" />
     <ClCompile Include="gui\mainWindow.cpp" />
     <ClCompile Include="gui\panels\mainPanel.cpp" />
     <ClCompile Include="gui\resources\resourceManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core\app.hpp" />
+    <ClInclude Include="gui\custom_elements\MiniButton.hpp" />
     <ClInclude Include="gui\mainWindow.hpp" />
     <ClInclude Include="gui\panels\mainPanel.hpp" />
     <ClInclude Include="gui\resources\headers\background.h" />

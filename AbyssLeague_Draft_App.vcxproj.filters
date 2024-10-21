@@ -27,6 +27,9 @@
     <ClCompile Include="gui\resources\resourceManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="gui\custom_elements\MiniButton.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core\app.hpp">
@@ -45,6 +48,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="gui\resources\headers\background.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="gui\custom_elements\MiniButton.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

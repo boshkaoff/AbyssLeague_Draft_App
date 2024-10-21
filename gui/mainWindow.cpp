@@ -15,6 +15,14 @@ MainFrame::MainFrame(const wxString& title)
 {
     SetBackgroundColour(al_colors::BACKGROUND_COLOR);
 
+#ifdef __WXMSW__
+    HWND hwnd = (HWND)this->GetHWND();
+    LONG exStyle = GetWindowLong(hwnd, GWL_EXSTYLE);
+    exStyle |= WS_EX_APPWINDOW;
+    SetWindowLong(hwnd, GWL_EXSTYLE, exStyle);
+    SetWindowLong(hwnd, GWL_STYLE, GetWindowLong(hwnd, GWL_STYLE) & ~WS_CAPTION);
+#endif
+
     InitPanels();
     SetCustomShape();
     Show();

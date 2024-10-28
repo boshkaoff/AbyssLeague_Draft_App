@@ -18,12 +18,16 @@ private:
     void OnLeftDown(wxMouseEvent& event);
     void OnLeftUp(wxMouseEvent& event);
     void OnMouseMove(wxMouseEvent& event);
+    void OnSize(wxSizeEvent& event);
+
+    bool IsBeingResized();
 
     void SetCustomShape();
     void InitPanels();
 
     MainPanel* mainPanel;
 
+    bool isResizing;
     bool isDragging;
     wxPoint lastMousePosition;
     wxPoint dragStartPos;

@@ -8,13 +8,14 @@ wxBEGIN_EVENT_TABLE(MainFrame, wxFrame)
 EVT_LEFT_DOWN(MainFrame::OnLeftDown)
 EVT_LEFT_UP(MainFrame::OnLeftUp)
 EVT_MOTION(MainFrame::OnMouseMove)
+EVT_SIZE(MainFrame::OnSize)
 wxEND_EVENT_TABLE()
 
 MainFrame::MainFrame(const wxString& title)
-    : wxFrame(NULL, wxID_ANY, title, wxPoint(30, 50), wxSize(al_consts::SCREEN_WEIGHT, al_consts::SCREEN_HEIGHT), wxBORDER_NONE | wxFRAME_SHAPED | wxBG_STYLE_PAINT)
+    : wxFrame(NULL, wxID_ANY, title, wxPoint(30, 50), wxSize(al_consts::SCREEN_WEIGHT, al_consts::SCREEN_HEIGHT), wxBORDER_NONE | wxFRAME_SHAPED | wxBG_STYLE_PAINT )
 {
     SetBackgroundColour(al_colors::BACKGROUND_COLOR);
-
+    SetSizeHints(wxSize(1280, 720), wxDefaultSize);
 #ifdef __WXMSW__
     HWND hwnd = (HWND)this->GetHWND();
     LONG exStyle = GetWindowLong(hwnd, GWL_EXSTYLE);
@@ -48,8 +49,14 @@ void MainFrame::InitPanels()
 
 
 void MainFrame::OnLeftDown(wxMouseEvent& event) {
-    if (!event.Dragging()) {
-        // Начать перетаскивание
+    wxSize size = GetClientSize();
+    wxPoint pos = event.GetPosition();
+    if (pos.x >= size.GetWidth() - 20 && pos.y >= size.GetHeight() - 20) {
+        //isResizing = true;
+        //lastMousePosition = ClientToScreen(event.GetPosition());
+        //CaptureMouse();
+    }
+    else {
         isDragging = true;
         lastMousePosition = ClientToScreen(event.GetPosition());
         CaptureMouse();
@@ -57,9 +64,9 @@ void MainFrame::OnLeftDown(wxMouseEvent& event) {
 }
 
 void MainFrame::OnLeftUp(wxMouseEvent& event) {
-    if (isDragging) {
-        // Окончание перетаскивания
+    if (isDragging || isResizing) {
         isDragging = false;
+        isResizing = false;
         if (HasCapture()) {
             ReleaseMouse();
         }
@@ -67,13 +74,53 @@ void MainFrame::OnLeftUp(wxMouseEvent& event) {
     event.Skip();
 }
 
-void MainFrame::OnMouseMove(wxMouseEvent& event) {
-    if (isDragging && event.Dragging()) {
+
+void MainFrame::OnMouseMove(wxMouseEvent& event)
+{
+    wxSize size = GetClientSize();
+    wxPoint pos = event.GetPosition();
+    if (isResizing && event.LeftIsDown()) {
+        wxPoint screenPos = ClientToScreen(pos);
+        wxSize newSize = wxSize(screenPos.x - GetPosition().x, screenPos.y - GetPosition().y);
+        SetSize(newSize);  // Изменяем размер окна
+        SetCustomShape();  // Обновляем форму окна
+        // Проверка на минимальные размеры
+        if (newSize.GetWidth() >= 1280 && newSize.GetHeight() >= 720) {
+            SetSize(newSize);  // Изменяем размер окна
+        }
+    }
+    else if (isDragging && event.LeftIsDown()) {
         wxPoint currentPosition = ClientToScreen(event.GetPosition());
         wxPoint delta = currentPosition - lastMousePosition;
         wxPoint newPosition = GetPosition() + delta;
-        Move(newPosition);
+        Move(newPosition);  // Перетаскивание окна
         lastMousePosition = currentPosition;
     }
+
     event.Skip();
+}
+
+void MainFrame::OnSize(wxSizeEvent& event)
+{
+//    wxSize size = GetSize();
+//
+//    // Проверка минимальных размеров до изменения формы
+//    if (size.GetWidth() < 1280 || size.GetHeight() < 720) {
+//        SetSize(wxSize(std::max(size.GetWidth(), 1280), std::max(size.GetHeight(), 720)));
+//    }
+//
+//    // Обновляем форму только по завершению ресайза
+//    if (!isResizing && !isDragging) {
+//        SetCustomShape();
+//    }
+//
+//    if (mainPanel) {
+//        mainPanel->SetSize(GetClientSize());
+//    }
+//
+//    event.Skip();
+}
+
+bool MainFrame::IsBeingResized() {
+    return wxGetKeyState(WXK_LEFT) || wxGetKeyState(WXK_RIGHT) || wxGetKeyState(WXK_UP) || wxGetKeyState(WXK_DOWN);
 }

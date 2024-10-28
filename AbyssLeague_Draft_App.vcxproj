@@ -133,17 +133,30 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="core\app.cpp" />
+    <ClCompile Include="core\data_manager\dataManager.cpp" />
+    <ClCompile Include="gui\custom_elements\sectionButton.cpp" />
     <ClCompile Include="gui\custom_elements\MiniButton.cpp" />
     <ClCompile Include="gui\mainWindow.cpp" />
+    <ClCompile Include="gui\panels\pickBox\pickBox.cpp" />
     <ClCompile Include="gui\panels\mainPanel.cpp" />
+    <ClCompile Include="gui\panels\playerCards\player2.cpp" />
+    <ClCompile Include="gui\panels\playerCards\player.cpp" />
     <ClCompile Include="gui\resources\resourceManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core\app.hpp" />
+    <ClInclude Include="core\data_manager\dataManager.hpp" />
+    <ClInclude Include="gui\custom_elements\sectionButton.hpp" />
     <ClInclude Include="gui\custom_elements\MiniButton.hpp" />
     <ClInclude Include="gui\mainWindow.hpp" />
+    <ClInclude Include="gui\methods_id.h" />
+    <ClInclude Include="gui\panels_id.h" />
+    <ClInclude Include="gui\panels\pickBox\pickBox.hpp" />
     <ClInclude Include="gui\panels\mainPanel.hpp" />
+    <ClInclude Include="gui\panels\playerCards\player2.hpp" />
+    <ClInclude Include="gui\panels\playerCards\player.hpp" />
     <ClInclude Include="gui\resources\headers\background.h" />
+    <ClInclude Include="gui\resources\headers\star.h" />
     <ClInclude Include="gui\resources\resourceManager.hpp" />
     <ClInclude Include="gui\ui_colors.h" />
   </ItemGroup>

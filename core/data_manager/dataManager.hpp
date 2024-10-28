@@ -1,0 +1,45 @@
+﻿#pragma once 
+
+#include <string>
+#include <vector>
+#include <nlohmann/json.hpp>
+
+class DraftDataManager {
+public:
+    struct CharacterData {
+        std::string name;
+        int constellations; // Консты
+        int level;          // Уровень
+        std::string element;
+        int rarity;
+    };
+
+    struct PlayerData {
+        std::string nickname;
+        std::vector<CharacterData> charactersList;
+        std::vector<std::string> pickedCharacters;
+        std::vector<std::string> bannedCharacters;
+    };
+
+    static void Initialize(const nlohmann::json& jsonData);
+
+    static void setPlayerData(int playerNum, const std::string& nickname, const std::vector<CharacterData>& characters);
+    static void setPlayerPick(int playerNum, const std::string& char_name);
+    static void setPlayerBan(int playerNum, const std::string& char_name);
+
+    static const PlayerData& getPlayerData(int playerNum);
+
+    static std::string getNickname(int playerNum);
+    static std::vector<CharacterData> getCharacterList(int playerNum);
+    static std::vector<std::string> getCharacterPickList(int playerNum);
+    static std::vector<std::string> getCharacterBanList(int playerNum);
+
+
+    static std::string getMatchID();
+
+private:
+
+    static std::string match_id;
+    static PlayerData player1;
+    static PlayerData player2;
+};

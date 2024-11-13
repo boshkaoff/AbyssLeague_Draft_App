@@ -18,12 +18,12 @@ enum class ICONS
 
 class ResourceManager {
 public:
-    static void Initialize(); // Инициализация всех ресурсов
+    static void Initialize();
 
-    // Методы для доступа к ресурсам
     static wxBitmap GetBackground();
     static wxBitmap GetStar();
     static wxBitmap GetIcon(ICONS icon);
+    static wxBitmap GetCharacterImage(std::string name);
 
 private:
 

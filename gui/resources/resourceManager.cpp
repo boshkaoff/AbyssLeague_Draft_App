@@ -42,3 +42,8 @@ wxBitmap ResourceManager::GetIcon(ICONS icon)
     return wxBitmap();
 }
 
+wxBitmap ResourceManager::GetCharacterImage(std::string name)
+{
+    return wxBitmap();
+}
+

@@ -23,7 +23,6 @@ MainFrame::MainFrame(const wxString& title)
     SetWindowLong(hwnd, GWL_EXSTYLE, exStyle);
     SetWindowLong(hwnd, GWL_STYLE, GetWindowLong(hwnd, GWL_STYLE) & ~WS_CAPTION);
 #endif
-
     InitPanels();
     SetCustomShape();
     Show();
@@ -60,7 +59,9 @@ void MainFrame::OnLeftDown(wxMouseEvent& event) {
         isDragging = true;
         lastMousePosition = ClientToScreen(event.GetPosition());
         CaptureMouse();
+        event.Skip();
     }
+    event.Skip();
 }
 
 void MainFrame::OnLeftUp(wxMouseEvent& event) {
@@ -79,21 +80,23 @@ void MainFrame::OnMouseMove(wxMouseEvent& event)
 {
     wxSize size = GetClientSize();
     wxPoint pos = event.GetPosition();
+
+    bool isInTopArea = pos.y <= 60;
     if (isResizing && event.LeftIsDown()) {
-        wxPoint screenPos = ClientToScreen(pos);
-        wxSize newSize = wxSize(screenPos.x - GetPosition().x, screenPos.y - GetPosition().y);
-        SetSize(newSize);  // Изменяем размер окна
-        SetCustomShape();  // Обновляем форму окна
-        // Проверка на минимальные размеры
-        if (newSize.GetWidth() >= 1280 && newSize.GetHeight() >= 720) {
-            SetSize(newSize);  // Изменяем размер окна
-        }
+        //wxPoint screenPos = ClientToScreen(pos);
+        //wxSize newSize = wxSize(screenPos.x - GetPosition().x, screenPos.y - GetPosition().y);
+        //SetSize(newSize);  // Изменяем размер окна
+        //SetCustomShape();  // Обновляем форму окна
+        //// Проверка на минимальные размеры
+        //if (newSize.GetWidth() >= 1280 && newSize.GetHeight() >= 720) {
+        //    SetSize(newSize);  // Изменяем размер окна
+        //}
     }
-    else if (isDragging && event.LeftIsDown()) {
+    else if (isDragging && event.LeftIsDown() && isInTopArea) {
         wxPoint currentPosition = ClientToScreen(event.GetPosition());
         wxPoint delta = currentPosition - lastMousePosition;
         wxPoint newPosition = GetPosition() + delta;
-        Move(newPosition);  // Перетаскивание окна
+        Move(newPosition);
         lastMousePosition = currentPosition;
     }
 

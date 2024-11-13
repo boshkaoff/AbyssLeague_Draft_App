@@ -34,11 +34,14 @@ public:
     static std::vector<std::string> getCharacterPickList(int playerNum);
     static std::vector<std::string> getCharacterBanList(int playerNum);
 
-
+    static std::string getJwt() { return jwt; }
+    static std::string getTypeOfDraft() { return type_of_draft; }
     static std::string getMatchID();
 
 private:
 
+    static std::string type_of_draft;
+    static std::string jwt;
     static std::string match_id;
     static PlayerData player1;
     static PlayerData player2;

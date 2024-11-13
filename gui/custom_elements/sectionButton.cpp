@@ -7,7 +7,7 @@ SectionButton::SectionButton(const wxBitmap& icon, const wxPoint& position, cons
 
 void SectionButton::Render(wxGraphicsContext* gc)
 {
-    wxColour backgroundColor = m_isPressed ? wxColour(150, 150, 150) : wxColour(220, 220, 220);  // Цвет при нажатии
+    wxColour backgroundColor = m_isPressed ? wxColour(19, 21, 27) : wxColour(14, 16, 20);  // Цвет при нажатии
     gc->SetBrush(wxBrush(backgroundColor));
     gc->SetPen(*wxTRANSPARENT_PEN);  // Без границы
 
@@ -27,9 +27,10 @@ int SectionButton::OnMouseDown(const wxPoint& mousePos)
 {
     if (IsMouseOver(mousePos)) {
         m_isPressed = true;
-        return m_group_id;  // Возвращаем group_id, если нажали на кнопку
+        return m_group_id;  
     }
-    return -1;  // Если не нажали
+    m_isPressed = false;
+    return -1;
 }
 
 void SectionButton::OnMouseUp(const wxPoint& mousePos)

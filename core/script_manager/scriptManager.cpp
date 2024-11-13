@@ -1,0 +1,101 @@
+﻿#include "scriptManager.hpp"
+
+bool ScriptManager::pick_action = false;
+int ScriptManager::current_pick_queue = 0;
+std::vector<std::pair<bool, TypeOfPick>> ScriptManager::current_pick_pattern = {};
+
+void ScriptManager::StartScript(ScriptState state)
+{
+	pick_action = (state == ScriptState::First);
+	setPickPattern(state);
+	current_pick_queue = 0;
+}
+
+void ScriptManager::setPickPattern(ScriptState state) {
+	if (state == ScriptState::First) {
+		current_pick_pattern = script_pattern::first_pick_pattern;
+	}
+	else if (state == ScriptState::Second) {
+		current_pick_pattern = script_pattern::second_pick_pattern;
+	}
+	else {
+		std::cerr << "Invalid state for setting pick pattern.\n";
+	}
+}
+
+// Совершение пика
+bool ScriptManager::Pick(const std::string& character) {
+    if (isDraftComplete()) {
+        std::cerr << "Draft is already complete.\n";
+        return false;
+    }
+
+    // Проверка, можем ли мы сделать ход
+    if (!pick_action || current_pick_queue >= current_pick_pattern.size() || !current_pick_pattern[current_pick_queue].first) {
+        std::cerr << "It's not our turn to pick or ban.\n";
+        return false;
+    }
+
+    const auto& action = current_pick_pattern[current_pick_queue];
+    if (action.second == TypeOfPick::Pick) {
+        std::cout << "We picked: " << character << "\n";
+    }
+    else {
+        std::cout << "We banned: " << character << "\n";
+    }
+
+    // Переход к следующему шагу
+    int next_pick_queue = current_pick_queue + 1;
+    if (next_pick_queue < current_pick_pattern.size()) {
+        pick_action = current_pick_pattern[next_pick_queue].first;
+    }
+    else {
+        std::cout << "Draft completed.\n";
+        return false;
+    }
+    return true;
+}
+
+bool ScriptManager::EnemyPick(const std::string& character) {
+    if (isDraftComplete()) {
+        std::cerr << "Draft is already complete.\n";
+        return false;
+    }
+
+    // Проверка, если это не наш ход
+    if (pick_action || current_pick_queue >= current_pick_pattern.size() || current_pick_pattern[current_pick_queue].first) {
+        std::cerr << "It's not opponent's turn to pick or ban.\n";
+        return false;
+    }
+
+    const auto& action = current_pick_pattern[current_pick_queue];
+    if (action.second == TypeOfPick::Pick) {
+        std::cout << "Opponent picked: " << character << "\n";
+    }
+    else {
+        std::cout << "Opponent banned: " << character << "\n";
+    }
+
+    // Переход к следующему шагу
+    ++current_pick_queue;
+    if (current_pick_queue < current_pick_pattern.size()) {
+        pick_action = current_pick_pattern[current_pick_queue].first;
+    }
+    else {
+        std::cout << "Draft completed.\n";
+        return false;
+    }
+    return true;
+}
+
+TypeOfPick ScriptManager::getCurrentActionType() {
+    if (current_pick_queue >= current_pick_pattern.size()) {
+        throw std::runtime_error("Draft is complete. No current action available.");
+    }
+    return current_pick_pattern[current_pick_queue].second;
+}
+
+// Проверить, завершен ли драфт
+bool ScriptManager::isDraftComplete() {
+    return current_pick_queue >= current_pick_pattern.size();
+}

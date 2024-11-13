@@ -6,11 +6,16 @@
 DraftDataManager::PlayerData DraftDataManager::player1;
 DraftDataManager::PlayerData DraftDataManager::player2;
 std::string DraftDataManager::match_id;
+std::string DraftDataManager::jwt;
+std::string DraftDataManager::type_of_draft;
 
 // Метод Init для инициализации данных через JSON
 void DraftDataManager::Initialize(const nlohmann::json& jsonData) {
     try {
-        // Извлекаем данные для первого игрока
+
+        jwt = jsonData["jwt"].get<std::string>();
+        type_of_draft = jsonData["state"].get<std::string>();
+
         match_id = jsonData["match_id"].get<std::string>();
 
         std::string firstPlayerNickname = jsonData["first_player"].get<std::string>();
@@ -35,6 +40,8 @@ void DraftDataManager::Initialize(const nlohmann::json& jsonData) {
             character.name = charData["name"].get<std::string>();
             character.constellations = charData["constellations"].get<int>();
             character.level = charData["level"].get<int>();
+            character.element = charData["element"].get<std::string>();
+            character.rarity = charData["rarity"].get<int>();
             secondPlayerCharacters.push_back(character);
         }
 

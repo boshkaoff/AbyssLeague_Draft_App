@@ -36,13 +36,28 @@
     <ClCompile Include="gui\panels\playerCards\player2.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="gui\panels\pickBox\pickBox.cpp">
+    <ClCompile Include="gui\custom_elements\pickBox\pickBox.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="core\data_manager\dataManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="gui\custom_elements\sectionButton.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="gui\panels\pick_ban_panel\pickBanPanel.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="gui\custom_elements\charBox.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="gui\custom_elements\Button.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="core\script_manager\scriptManager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="core\script_manager\scriptPatterns.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -74,7 +89,7 @@
     <ClInclude Include="gui\panels\playerCards\player2.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="gui\panels\pickBox\pickBox.hpp">
+    <ClInclude Include="gui\custom_elements\pickBox\pickBox.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="gui\resources\headers\star.h">
@@ -90,6 +105,21 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="gui\custom_elements\sectionButton.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="gui\panels\pick_ban_panel\pickBanPanel.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="gui\custom_elements\charBox.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="gui\custom_elements\Button.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="core\script_manager\scriptManager.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="core\script_manager\scriptPatterns.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

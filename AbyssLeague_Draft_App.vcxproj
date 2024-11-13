@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -134,11 +134,16 @@
   <ItemGroup>
     <ClCompile Include="core\app.cpp" />
     <ClCompile Include="core\data_manager\dataManager.cpp" />
+    <ClCompile Include="core\script_manager\scriptManager.cpp" />
+    <ClCompile Include="core\script_manager\scriptPatterns.cpp" />
+    <ClCompile Include="gui\custom_elements\Button.cpp" />
+    <ClCompile Include="gui\custom_elements\charBox.cpp" />
     <ClCompile Include="gui\custom_elements\sectionButton.cpp" />
     <ClCompile Include="gui\custom_elements\MiniButton.cpp" />
     <ClCompile Include="gui\mainWindow.cpp" />
-    <ClCompile Include="gui\panels\pickBox\pickBox.cpp" />
+    <ClCompile Include="gui\custom_elements\pickBox\pickBox.cpp" />
     <ClCompile Include="gui\panels\mainPanel.cpp" />
+    <ClCompile Include="gui\panels\pick_ban_panel\pickBanPanel.cpp" />
     <ClCompile Include="gui\panels\playerCards\player2.cpp" />
     <ClCompile Include="gui\panels\playerCards\player.cpp" />
     <ClCompile Include="gui\resources\resourceManager.cpp" />
@@ -146,12 +151,17 @@
   <ItemGroup>
     <ClInclude Include="core\app.hpp" />
     <ClInclude Include="core\data_manager\dataManager.hpp" />
+    <ClInclude Include="core\script_manager\scriptManager.hpp" />
+    <ClInclude Include="core\script_manager\scriptPatterns.h" />
+    <ClInclude Include="gui\custom_elements\Button.hpp" />
+    <ClInclude Include="gui\custom_elements\charBox.hpp" />
     <ClInclude Include="gui\custom_elements\sectionButton.hpp" />
     <ClInclude Include="gui\custom_elements\MiniButton.hpp" />
     <ClInclude Include="gui\mainWindow.hpp" />
     <ClInclude Include="gui\methods_id.h" />
+    <ClInclude Include="gui\panels\pick_ban_panel\pickBanPanel.hpp" />
     <ClInclude Include="gui\panels_id.h" />
-    <ClInclude Include="gui\panels\pickBox\pickBox.hpp" />
+    <ClInclude Include="gui\custom_elements\pickBox\pickBox.hpp" />
     <ClInclude Include="gui\panels\mainPanel.hpp" />
     <ClInclude Include="gui\panels\playerCards\player2.hpp" />
     <ClInclude Include="gui\panels\playerCards\player.hpp" />

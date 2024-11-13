@@ -10,15 +10,17 @@
 #include "../panels_id.h"
 
 #include "../../core/data_manager/dataManager.hpp"
+#include "../../core/script_manager/scriptManager.hpp"
 
 #include "../resources/resourceManager.hpp"
+
 
 wxBEGIN_EVENT_TABLE(MainPanel, wxPanel)
 EVT_PAINT(MainPanel::OnPaint)
 EVT_BUTTON(ID_CLOSE_BUTTON, MainPanel::OnCloseButton)
 EVT_BUTTON(ID_MINIMIZE_BUTTON, MainPanel::OnMinimizeButton)
 EVT_SIZE(MainPanel::OnSize)
-EVT_LEFT_DOWN(MainPanel::OnMouseLeftDown)
+EVT_LEFT_UP(MainPanel::OnMouseLeftDown)
 wxEND_EVENT_TABLE()
 
 MainPanel::MainPanel(wxWindow* parent)
@@ -28,8 +30,11 @@ MainPanel::MainPanel(wxWindow* parent)
     SetBackgroundStyle(wxBG_STYLE_PAINT);
     SetBackgroundColour(al_colors::BACKGROUND_COLOR);
     InitUI();
-
+    
+    UpdateActivePlayers();
+    Bind(wxEVT_LEFT_DOWN, &MainPanel::OnMouseLeftDown, this);
     Bind(wxEVT_COMMAND_BUTTON_CLICKED, &MainPanel::RefreshPanel, this, al_id::MAIN_PANEL_REFRESH);
+    Bind(wxEVT_COMMAND_BUTTON_CLICKED, &MainPanel::UpdateActivePlayers, this, al_id::MAIN_PANEL_UPDATE_PLAYERS_ACTIVE);
 }
 
 MainPanel::~MainPanel()
@@ -43,12 +48,20 @@ void MainPanel::InitUI()
     minimaze_button =   new MiniButton(this, ID_MINIMIZE_BUTTON, false, wxPoint(al_consts::SCREEN_WEIGHT - 347, 10), wxSize(25, 25));    minimaze_button->Bind(wxEVT_BUTTON, &MainPanel::OnMinimizeButton, this);
 
     player_one = new PlayerBadge();
-    player_one->SetActive(true);
     player_two = new PlayerBadge2();
+
+    pick_ban_panel = new PickBanPanel(this);
+    confirm_action = new CustomButton(this, wxID_ANY, "Confirm", wxPoint(300, 100), wxSize(117, 33), wxColour(48, 49, 71), wxColour(229, 231, 255), 11, wxColour(19, 21, 27));
+    Connect(confirm_action->GetId(), wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(MainPanel::OnConfirmAction));
 
     for (int i = 0; i < 8; ++i) {
         player_box_vector.push_back(new PickBox());  
         enemy_box_vector.push_back(new PickBox());
+    }
+
+    for (int i = 0; i < 3; ++i) {
+        player_box_ban_vector.push_back(new PickBox());
+        enemy_box_ban_vector.push_back(new PickBox());
     }
 
     wxBitmap pyroIcon = ResourceManager::GetIcon(       ICONS::PYRO);    
@@ -59,20 +72,37 @@ void MainPanel::InitUI()
     wxBitmap anemoIcon = ResourceManager::GetIcon(      ICONS::ANEMO);  
     wxBitmap dendroIcon = ResourceManager::GetIcon(     ICONS::DENDRO); 
 
-    section_buttons.push_back(new SectionButton(pyroIcon, wxDefaultPosition,     wxSize(64, 64), ELEMENT_PYRO));
-    section_buttons.push_back(new SectionButton(cryoIcon, wxDefaultPosition,     wxSize(64, 64), ELEMENT_CRYO));
-    section_buttons.push_back(new SectionButton(electroIcon, wxDefaultPosition,  wxSize(64, 64), ELEMENT_ELECTRO));
-    section_buttons.push_back(new SectionButton(hydroIcon, wxDefaultPosition,    wxSize(64, 64), ELEMENT_HYDRO));
-    section_buttons.push_back(new SectionButton(geoIcon, wxDefaultPosition,      wxSize(64, 64), ELEMENT_GEO));
-    section_buttons.push_back(new SectionButton(anemoIcon, wxDefaultPosition,    wxSize(64, 64), ELEMENT_ANEMO));
-    section_buttons.push_back(new SectionButton(dendroIcon, wxDefaultPosition,   wxSize(64, 64), ELEMENT_DENDRO));
+    active_group = -2;
+    wxSize section_size = wxSize(40, 40);
+    section_buttons.push_back(new SectionButton(pyroIcon, wxDefaultPosition,     section_size, ELEMENT_PYRO));
+    section_buttons.push_back(new SectionButton(cryoIcon, wxDefaultPosition,     section_size, ELEMENT_CRYO));
+    section_buttons.push_back(new SectionButton(electroIcon, wxDefaultPosition,  section_size, ELEMENT_ELECTRO));
+    section_buttons.push_back(new SectionButton(hydroIcon, wxDefaultPosition,    section_size, ELEMENT_HYDRO));
+    section_buttons.push_back(new SectionButton(geoIcon, wxDefaultPosition,      section_size, ELEMENT_GEO));
+    section_buttons.push_back(new SectionButton(anemoIcon, wxDefaultPosition,    section_size, ELEMENT_ANEMO));
+    section_buttons.push_back(new SectionButton(dendroIcon, wxDefaultPosition,   section_size, ELEMENT_DENDRO));
 
-    int section_posX = 300, section_posY = 100;
-    for (auto el_b : section_buttons)
+    section_buttons.push_back(new SectionButton(dendroIcon, wxDefaultPosition,   section_size, PLAYER_ONE));
+    section_buttons.push_back(new SectionButton(dendroIcon, wxDefaultPosition,   section_size, PLAYER_TWO));
+
+    wxSize size = GetSize();
+    double size_x = size.GetWidth();
+    double size_y = size.GetHeight();
+
+    int section_posX = size_x / 2 - 470, section_posY = 130;
+    for (size_t i = 0; i <= 6; i++)
     {
         wxPoint section_point = wxPoint(section_posX, section_posY);
-        el_b->SetPos(section_point);
-        section_posX += 80;
+        section_buttons[i]->SetPos(section_point);
+        section_posX += 50;
+    }
+
+    section_posX += 30;
+    for (size_t i = 7; i <= 8; i++)
+    {
+        wxPoint section_point = wxPoint(section_posX, section_posY);
+        section_buttons[i]->SetPos(section_point);
+        section_posX += 50;
     }
 
 }
@@ -81,13 +111,10 @@ void MainPanel::OnSize(wxSizeEvent& event)
 {
     if (!IsBeingResized()) {
         wxSize size = GetSize();
-
-        // Перерасчет позиций кнопок
         close_button->SetPosition(wxPoint(size.GetWidth() - 42, 15));
         minimaze_button->SetPosition(wxPoint(size.GetWidth() - 77, 15));
-
-        Refresh();  // Перерисовываем панель при изменении размера
-        event.Skip();  // Продолжаем обработку события
+        Refresh(); 
+        event.Skip(); 
     }
 }
 
@@ -134,16 +161,30 @@ void MainPanel::OnPaint(wxPaintEvent& event)
 
     int yOffset = 60; 
     for (int i = 0; i < player_box_vector.size(); ++i) {
-        wxPoint position(-10, yOffset);  // Задаем позицию по X и фиксированную по Y
-        player_box_vector[i]->Render(gc, position, wxSize(240, 112));  // Рендерим объект
+        wxPoint position(-10, yOffset);  
+        player_box_vector[i]->Render(gc, position, wxSize(240, 112));  
         yOffset += 112 + 6;
     }
 
     yOffset = 60;
-    for (int i = 0; i < player_box_vector.size(); ++i) {
-        wxPoint position(width - 230, yOffset);  // Задаем позицию по X и фиксированную по Y
-        enemy_box_vector[i]->Render(gc, position, wxSize(240, 112));  // Рендерим объект
+    for (int i = 0; i < enemy_box_vector.size(); ++i) {
+        wxPoint position(width - 230, yOffset);  
+        enemy_box_vector[i]->Render(gc, position, wxSize(240, 112));  
         yOffset += 112 + 6;
+    }
+
+    int xOffset = 480;
+    for (int i = 0; i < player_box_ban_vector.size(); ++i) {
+        wxPoint position(xOffset, 10);
+        player_box_ban_vector[i]->Render(gc, position, wxSize(60, 60));
+        xOffset += 60 + 20;
+    }
+
+    xOffset = width - 700;
+    for (int i = 0; i < enemy_box_ban_vector.size(); ++i) {
+        wxPoint position(xOffset, 10);
+        enemy_box_ban_vector[i]->Render(gc, position, wxSize(60, 60));
+        xOffset += 60 + 20;
     }
 
     delete gc;
@@ -156,8 +197,31 @@ void MainPanel::OnCloseButton(wxCommandEvent& event)
     wxTopLevelWindow* parentFrame = dynamic_cast<wxTopLevelWindow*>(GetParent());
     if (parentFrame)
     {
-        parentFrame->Close(true); // Минимизация программы
+        parentFrame->Close(true); 
     }
+}
+
+void MainPanel::OnConfirmAction(wxCommandEvent& event)
+{
+    if (!ScriptManager::isOurPick()) { return; }
+
+    TypeOfPick type_of_pick = ScriptManager::getCurrentActionType();
+
+    std::string char_name = pick_ban_panel->ConfirmSelection();
+    if (char_name.empty()) { return; }
+
+    ScriptManager::Pick(char_name);
+    if (type_of_pick == TypeOfPick::Ban) {
+        player_box_ban_vector[ScriptManager::getPickQueue()]->SetState(PickBoxState::Active);
+        player_box_ban_vector[ScriptManager::getPickQueue()]->SetCharacterBitmap(char_name);
+    }
+    else {
+        player_box_vector[ScriptManager::getPickQueue()]->SetState(PickBoxState::Active);
+        player_box_vector[ScriptManager::getPickQueue()]->SetCharacterBitmap(char_name);
+    }
+    ScriptManager::IncreasePickQueue();
+    UpdateActivePlayers(event);
+    Refresh();
 }
 
 void MainPanel::OnMinimizeButton(wxCommandEvent& event)
@@ -165,7 +229,7 @@ void MainPanel::OnMinimizeButton(wxCommandEvent& event)
     wxTopLevelWindow* parentFrame = dynamic_cast<wxTopLevelWindow*>(GetParent());
     if (parentFrame)
     {
-        parentFrame->Iconize(true); // Минимизация программы
+        parentFrame->Iconize(true); 
     }
 }
 
@@ -177,45 +241,70 @@ void MainPanel::RefreshPanel(wxCommandEvent& event)
 void MainPanel::OnMouseLeftDown(wxMouseEvent& event)
 {
     wxPoint mousePos = event.GetPosition();
-
     for (auto& button : section_buttons) {
-        int group_id = button->OnMouseDown(mousePos);  // Проверяем каждую кнопку
-        if (group_id >= 0) {  // Если нажата кнопка, переключаем активную группу
-            SetActiveGroup(group_id);
-            break;  // Можно выйти из цикла, если нашли нажатую кнопку
+        int group_id = button->OnMouseDown(mousePos); 
+        if (group_id >= 0) {  
+            if (active_group == group_id) {
+                SetActiveGroup(-1);
+                button->OnMouseDown(wxPoint(0, 0));
+                active_group = -2;
+            }
+            else {
+                SetActiveGroup(group_id);
+                active_group = group_id;
+            }
         }
     }
-
     event.Skip();
 }
 
 void MainPanel::SetActiveGroup(int group_id)
 {
+ 
     switch (group_id)
     {
     case ELEMENT_PYRO:
-        // Логика для Pyro
+        pick_ban_panel->SetElementFilter("pyro");
         break;
     case ELEMENT_CRYO:
-        // Логика для Cryo
+        pick_ban_panel->SetElementFilter("cryo");
         break;
     case ELEMENT_ELECTRO:
-        // Логика для Electro
+        pick_ban_panel->SetElementFilter("electro");
         break;
     case ELEMENT_HYDRO:
-        // Логика для Hydro
+        pick_ban_panel->SetElementFilter("hydro");
         break;
     case ELEMENT_GEO:
-        // Логика для Geo
+        pick_ban_panel->SetElementFilter("geo");
         break;
     case ELEMENT_ANEMO:
-        // Логика для Anemo
+        pick_ban_panel->SetElementFilter("anemo");
         break;
     case ELEMENT_DENDRO:
-        // Логика для Dendro
+        pick_ban_panel->SetElementFilter("dendro");
         break;
     default:
+        pick_ban_panel->SetElementFilter(""); // Сброс фильтра
         break;
     }
-    Refresh();  // Перерисовываем панель
+    pick_ban_panel->UpdateCharBoxes(); // Обновляем боксы на панели `PickBanPanel`
+    Refresh();
+}
+
+void MainPanel::UpdateActivePlayers()
+{
+    if (DraftDataManager::getTypeOfDraft() == "first_pick") {
+        player_one->SetActive(ScriptManager::isOurPick());
+        player_two->SetActive(!ScriptManager::isOurPick());
+    }
+    else {
+        player_one->SetActive(!ScriptManager::isOurPick());
+        player_two->SetActive(ScriptManager::isOurPick());
+    }
+}
+
+void MainPanel::UpdateActivePlayers(wxCommandEvent& event)
+{
+    UpdateActivePlayers(); 
 }

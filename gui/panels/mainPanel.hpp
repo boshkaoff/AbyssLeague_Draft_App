@@ -7,12 +7,14 @@
 
 #include "../custom_elements/MiniButton.hpp"
 #include "../custom_elements/sectionButton.hpp"
+#include "../custom_elements/pickBox/pickBox.hpp"
+#include "../custom_elements/Button.hpp"
 
-#include "pickBox/pickBox.hpp"
 #include "playerCards/player.hpp"
 #include "playerCards/player2.hpp"
+#include "pick_ban_panel/pickBanPanel.hpp"
 
-enum ElementID
+enum SectionID
 {
     ELEMENT_PYRO,
     ELEMENT_CRYO,
@@ -21,7 +23,9 @@ enum ElementID
     ELEMENT_GEO,
     ELEMENT_ANEMO,
     ELEMENT_DENDRO,
-    ELEMENT_COUNT  // Всего 7 элементов
+    PLAYER_ONE,
+    PLAYER_TWO,
+    SECTION_COUNT
 };
 
 enum
@@ -42,23 +46,32 @@ private:
     void OnSize(wxSizeEvent& event);
 
     bool IsBeingResized();
-
     void OnMinimizeButton(wxCommandEvent& event);
     void RefreshPanel(wxCommandEvent& event);
     void OnMouseLeftDown(wxMouseEvent& event);
     void SetActiveGroup(int group_id);
+
+    void UpdateActivePlayers(wxCommandEvent& event);
+    void UpdateActivePlayers();
+
     void OnCloseButton(wxCommandEvent& event);
+    void OnConfirmAction(wxCommandEvent& event);
+
+    int active_group;
 
     wxBitmap background_bitmap;
-
     MiniButton* close_button;
     MiniButton* minimaze_button;
-
     PlayerBadge* player_one;
     PlayerBadge2* player_two;
+    PickBanPanel* pick_ban_panel;
+    CustomButton* confirm_action;
 
     std::vector<PickBox*> player_box_vector;
     std::vector<PickBox*> enemy_box_vector;
+
+    std::vector<PickBox*> player_box_ban_vector;
+    std::vector<PickBox*> enemy_box_ban_vector;
 
     std::vector<SectionButton*> section_buttons;
 

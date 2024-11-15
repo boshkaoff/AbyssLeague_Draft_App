@@ -13,13 +13,38 @@ std::string DraftDataManager::type_of_draft;
 void DraftDataManager::Initialize(const nlohmann::json& jsonData) {
     try {
 
-        jwt = jsonData["jwt"].get<std::string>();
-        type_of_draft = jsonData["state"].get<std::string>();
+        // Проверяем наличие ключей и извлекаем данные
+        if (jsonData.contains("jwt") && jsonData["jwt"].is_string()) {
+            jwt = jsonData["jwt"].get<std::string>();
+        }
+        else {
+            throw std::runtime_error("Missing or invalid 'jwt'.");
+        }
 
-        match_id = jsonData["match_id"].get<std::string>();
+        if (jsonData.contains("state") && jsonData["state"].is_string()) {
+            type_of_draft = jsonData["state"].get<std::string>();
+        }
+        else {
+            throw std::runtime_error("Missing or invalid 'state'.");
+        }
 
-        std::string firstPlayerNickname = jsonData["first_player"].get<std::string>();
+        if (jsonData.contains("match_id") && jsonData["match_id"].is_string()) {
+            match_id = jsonData["match_id"].get<std::string>();
+        }
+        else {
+            throw std::runtime_error("Missing or invalid 'match_id'.");
+        }
+
+        // Обработка первого игрока
+        std::string firstPlayerNickname;
         std::vector<CharacterData> firstPlayerCharacters;
+
+        if (jsonData.contains("first_player") && jsonData["first_player"].is_string()) {
+            firstPlayerNickname = jsonData["first_player"].get<std::string>();
+        }
+        else {
+            throw std::runtime_error("Missing or invalid 'first_player'.");
+        }
 
         for (const auto& charData : jsonData["characters"]["first_player"]) {
             CharacterData character;
@@ -31,9 +56,13 @@ void DraftDataManager::Initialize(const nlohmann::json& jsonData) {
             firstPlayerCharacters.push_back(character);
         }
 
-        // Извлекаем данные для второго игрока
-        std::string secondPlayerNickname = jsonData["second_player"].get<std::string>();
+        // Обработка второго игрока
+        std::string secondPlayerNickname;
         std::vector<CharacterData> secondPlayerCharacters;
+
+        if (jsonData.contains("second_player") && jsonData["second_player"].is_string()) {
+            secondPlayerNickname = jsonData["second_player"].get<std::string>();
+        }
 
         for (const auto& charData : jsonData["characters"]["second_player"]) {
             CharacterData character;
@@ -79,11 +108,14 @@ void DraftDataManager::setPlayerPick(int playerNum, const std::string& char_name
 
 void DraftDataManager::setPlayerBan(int playerNum, const std::string& char_name)
 {
+    std::cout << "Banning char in data " << char_name << std::endl;
     if (playerNum == 1) {
         player1.bannedCharacters.push_back(char_name);
+        std::cout << "Ok\n";
     }
     else if (playerNum == 2) {
         player2.bannedCharacters.push_back(char_name);
+        std::cout << "Ok2\n";
     }
 }
 
@@ -99,12 +131,12 @@ std::vector<DraftDataManager::CharacterData> DraftDataManager::getCharacterList(
     return (playerNum == 1) ? player1.charactersList : player2.charactersList;
 }
 
-std::vector<std::string> DraftDataManager::getCharacterPickList(int playerNum)
+const std::vector<std::string>& DraftDataManager::getCharacterPickList(int playerNum)
 {
     return (playerNum == 1) ? player1.pickedCharacters : player2.pickedCharacters;
 }
 
-std::vector<std::string> DraftDataManager::getCharacterBanList(int playerNum)
+const std::vector<std::string>& DraftDataManager::getCharacterBanList(int playerNum)
 {
     return (playerNum == 1) ? player1.bannedCharacters : player2.bannedCharacters;
 }

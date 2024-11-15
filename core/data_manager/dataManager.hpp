@@ -31,8 +31,8 @@ public:
 
     static std::string getNickname(int playerNum);
     static std::vector<CharacterData> getCharacterList(int playerNum);
-    static std::vector<std::string> getCharacterPickList(int playerNum);
-    static std::vector<std::string> getCharacterBanList(int playerNum);
+    static const std::vector<std::string>& getCharacterPickList(int playerNum);
+    static const std::vector<std::string>& getCharacterBanList(int playerNum);
 
     static std::string getJwt() { return jwt; }
     static std::string getTypeOfDraft() { return type_of_draft; }

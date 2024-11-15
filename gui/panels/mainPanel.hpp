@@ -51,8 +51,9 @@ private:
     void OnMouseLeftDown(wxMouseEvent& event);
     void SetActiveGroup(int group_id);
 
-    void UpdateActivePlayers(wxCommandEvent& event);
+    void UpdateActiveElements(wxCommandEvent& event);
     void UpdateActivePlayers();
+    void UpdateActivePickBox();
 
     void OnCloseButton(wxCommandEvent& event);
     void OnConfirmAction(wxCommandEvent& event);

@@ -32,9 +32,10 @@ MainPanel::MainPanel(wxWindow* parent)
     InitUI();
     
     UpdateActivePlayers();
+    UpdateActivePickBox();
     Bind(wxEVT_LEFT_DOWN, &MainPanel::OnMouseLeftDown, this);
     Bind(wxEVT_COMMAND_BUTTON_CLICKED, &MainPanel::RefreshPanel, this, al_id::MAIN_PANEL_REFRESH);
-    Bind(wxEVT_COMMAND_BUTTON_CLICKED, &MainPanel::UpdateActivePlayers, this, al_id::MAIN_PANEL_UPDATE_PLAYERS_ACTIVE);
+    Bind(wxEVT_COMMAND_BUTTON_CLICKED, &MainPanel::UpdateActiveElements, this, al_id::MAIN_PANEL_UPDATE_PLAYERS_ACTIVE);
 }
 
 MainPanel::~MainPanel()
@@ -187,6 +188,10 @@ void MainPanel::OnPaint(wxPaintEvent& event)
         xOffset += 60 + 20;
     }
 
+    gc->SetBrush(wxBrush(wxColour(0, 0, 0, 0)));
+    gc->SetPen(wxPen(wxColour(30, 37, 49), 2));
+    gc->DrawRoundedRectangle(0, 0, width - 1, height - 1, radius);
+
     delete gc;
 
     event.Skip();
@@ -210,7 +215,8 @@ void MainPanel::OnConfirmAction(wxCommandEvent& event)
     std::string char_name = pick_ban_panel->ConfirmSelection();
     if (char_name.empty()) { return; }
 
-    ScriptManager::Pick(char_name);
+    if (!ScriptManager::Pick(char_name)) { return; }
+
     if (type_of_pick == TypeOfPick::Ban) {
         player_box_ban_vector[ScriptManager::getPickQueue()]->SetState(PickBoxState::Active);
         player_box_ban_vector[ScriptManager::getPickQueue()]->SetCharacterBitmap(char_name);
@@ -220,7 +226,8 @@ void MainPanel::OnConfirmAction(wxCommandEvent& event)
         player_box_vector[ScriptManager::getPickQueue()]->SetCharacterBitmap(char_name);
     }
     ScriptManager::IncreasePickQueue();
-    UpdateActivePlayers(event);
+    pick_ban_panel->UpdatePickBoxes();
+    UpdateActiveElements(event);
     Refresh();
 }
 
@@ -264,25 +271,25 @@ void MainPanel::SetActiveGroup(int group_id)
     switch (group_id)
     {
     case ELEMENT_PYRO:
-        pick_ban_panel->SetElementFilter("pyro");
+        pick_ban_panel->SetElementFilter("Pyro");
         break;
     case ELEMENT_CRYO:
-        pick_ban_panel->SetElementFilter("cryo");
+        pick_ban_panel->SetElementFilter("Cryo");
         break;
     case ELEMENT_ELECTRO:
-        pick_ban_panel->SetElementFilter("electro");
+        pick_ban_panel->SetElementFilter("Electro");
         break;
     case ELEMENT_HYDRO:
-        pick_ban_panel->SetElementFilter("hydro");
+        pick_ban_panel->SetElementFilter("Hydro");
         break;
     case ELEMENT_GEO:
-        pick_ban_panel->SetElementFilter("geo");
+        pick_ban_panel->SetElementFilter("Geo");
         break;
     case ELEMENT_ANEMO:
-        pick_ban_panel->SetElementFilter("anemo");
+        pick_ban_panel->SetElementFilter("Anemo");
         break;
     case ELEMENT_DENDRO:
-        pick_ban_panel->SetElementFilter("dendro");
+        pick_ban_panel->SetElementFilter("Dendro");
         break;
     default:
         pick_ban_panel->SetElementFilter(""); // Сброс фильтра
@@ -304,7 +311,37 @@ void MainPanel::UpdateActivePlayers()
     }
 }
 
-void MainPanel::UpdateActivePlayers(wxCommandEvent& event)
+void MainPanel::UpdateActivePickBox()
 {
+    TypeOfPick currentAction = ScriptManager::getCurrentActionType();
+    bool isPlayer = ScriptManager::isOurPick();
+
+    // Определяем, какой вектор боксов использовать
+    std::vector<PickBox*>* targetVector = nullptr;
+
+    if (currentAction == TypeOfPick::Pick) {
+        targetVector = isPlayer ? &player_box_vector : &enemy_box_vector;
+    }
+    else if (currentAction == TypeOfPick::Ban) {
+        targetVector = isPlayer ? &player_box_ban_vector : &enemy_box_ban_vector;
+    }
+
+    if (!targetVector || targetVector->empty()) {
+        std::cerr << "Error: No boxes available for current action!" << std::endl;
+        return;
+    }
+
+    // Обновляем состояние текущего бокса на "Action"
+    for (auto* box : *targetVector) {
+        if (box->getState() == PickBoxState::Inactive) {
+            box->SetState(PickBoxState::Action);
+            break; // Устанавливаем только для одного бокса
+        }
+    }
+}
+
+void MainPanel::UpdateActiveElements(wxCommandEvent& event)
+{
+    UpdateActivePickBox();
     UpdateActivePlayers(); 
 }

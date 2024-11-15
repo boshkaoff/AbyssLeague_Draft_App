@@ -1,5 +1,7 @@
 ﻿#include "scriptManager.hpp"
 
+#include "../data_manager/dataManager.hpp"
+
 bool ScriptManager::pick_action = false;
 int ScriptManager::current_pick_queue = 0;
 std::vector<std::pair<bool, TypeOfPick>> ScriptManager::current_pick_pattern = {};
@@ -39,9 +41,11 @@ bool ScriptManager::Pick(const std::string& character) {
     const auto& action = current_pick_pattern[current_pick_queue];
     if (action.second == TypeOfPick::Pick) {
         std::cout << "We picked: " << character << "\n";
+        DraftDataManager::setPlayerPick(1, character);
     }
     else {
         std::cout << "We banned: " << character << "\n";
+        DraftDataManager::setPlayerBan(1, character);
     }
 
     // Переход к следующему шагу
@@ -71,9 +75,11 @@ bool ScriptManager::EnemyPick(const std::string& character) {
     const auto& action = current_pick_pattern[current_pick_queue];
     if (action.second == TypeOfPick::Pick) {
         std::cout << "Opponent picked: " << character << "\n";
+        DraftDataManager::setPlayerPick(2, character);
     }
     else {
         std::cout << "Opponent banned: " << character << "\n";
+        DraftDataManager::setPlayerBan(2, character);
     }
 
     // Переход к следующему шагу
@@ -85,6 +91,7 @@ bool ScriptManager::EnemyPick(const std::string& character) {
         std::cout << "Draft completed.\n";
         return false;
     }
+
     return true;
 }
 

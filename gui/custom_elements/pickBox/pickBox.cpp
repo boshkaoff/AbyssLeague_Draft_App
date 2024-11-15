@@ -1,6 +1,8 @@
 ﻿#include "pickBox.hpp"
 #include "../../resources/resourceManager.hpp"
 
+#include "../../ui_colors.h"
+
 PickBox::PickBox()
     : m_state(PickBoxState::Inactive)  // По умолчанию состояние "не активно"
 {
@@ -26,6 +28,9 @@ void PickBox::Render(wxGraphicsContext* gc, const wxPoint& position, const wxSiz
     else if (m_state == PickBoxState::Active) {
         RenderActiveState(gc, position, size);
     }
+    else if (m_state == PickBoxState::Action) {
+        RenderActionState(gc, position, size);
+    }
 }
 
 void PickBox::RenderInactiveState(wxGraphicsContext* gc, const wxPoint& position, const wxSize& size)
@@ -48,8 +53,8 @@ void PickBox::RenderInactiveState(wxGraphicsContext* gc, const wxPoint& position
 void PickBox::RenderActiveState(wxGraphicsContext* gc, const wxPoint& position, const wxSize& size)
 {
     // Рендерим закругленный прямоугольник для активного состояния
-    gc->SetBrush(*wxWHITE_BRUSH);
-    gc->SetPen(wxPen(*wxBLACK, 2));
+    gc->SetBrush(wxBrush(wxColour(19, 21, 27)));  // Светло-серый цвет
+    gc->SetPen(wxColour(27, 30, 38));
 
     wxGraphicsPath path = gc->CreatePath();
     path.AddRoundedRectangle(position.x, position.y, size.x, size.y, 10);
@@ -57,14 +62,64 @@ void PickBox::RenderActiveState(wxGraphicsContext* gc, const wxPoint& position, 
     gc->StrokePath(path);
     gc->FillPath(path);
 
-    // Рендерим битмап персонажа, если он установлен
-    if (m_characterBitmap.IsOk()) {
-        wxSize charSize(80, 80);  // Размер изображения персонажа
-        wxPoint charPosition(position.x + (size.x - charSize.x) / 2, position.y + (size.y - charSize.y) / 2);
-        gc->DrawBitmap(m_characterBitmap, charPosition.x, charPosition.y, charSize.x, charSize.y);
-    }
-
     // Добавляем рендер текста "Picked"
     gc->SetFont(wxFont(12, wxFONTFAMILY_SWISS, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD), *wxBLACK);
     gc->DrawText(m_name_of_char, position.x + 10, position.y + size.y - 20);
+
+    // Устанавливаем обрезку
+    gc->Clip(position.x-1, position.y-1, size.x+2, size.y+2);
+
+    // Рисуем изображение персонажа, если оно установлено
+    if (m_characterBitmap.IsOk()) {
+        gc->DrawBitmap(m_characterBitmap, position.x, position.y, size.x, size.y);
+    }
+
+    gc->SetBrush(wxBrush(wxColour(0, 0, 0, 0)));
+    gc->SetPen(wxPen(al_colors::BACKGROUND_COLOR, 4));
+    gc->DrawRoundedRectangle(position.x-2, position.y-2, size.x+5, size.y+5, 13);
+    gc->DrawRectangle(position.x-1, position.y-1, 2, 2);
+
+    gc->SetBrush(wxBrush(wxColour(0, 0, 0, 0)));
+    gc->SetPen(wxPen(wxColour(30, 37, 49), 3));
+    gc->DrawRoundedRectangle(position.x, position.y, size.x, size.y, 10);
+
+    gc->ResetClip();
+}
+
+void PickBox::RenderActionState(wxGraphicsContext* gc, const wxPoint& position, const wxSize& size)
+{
+    wxGraphicsPath path = gc->CreatePath();
+
+    const int numIterations = 14;  // Количество итераций для свечения
+    const int maxGlowOffset = 7;  // Максимальный размер свечения
+
+    for (int i = 0; i < numIterations; ++i)
+    {
+        double factor = static_cast<double>(i) / numIterations;  // Коэффициент для уменьшения альфа-канала и смещения
+        int offset = static_cast<int>(maxGlowOffset * factor);  // Увеличение радиуса свечения
+        int alpha = static_cast<int>(20 * (1.0 - factor));  // Плавное уменьшение прозрачности (альфа)
+
+        wxColour glowColor(48, 49, 71, alpha);  // Цвет свечения с уменьшением прозрачности
+        gc->SetBrush(wxBrush(glowColor));
+
+        // Создание пути для увеличенного закругленного прямоугольника
+        wxGraphicsPath glowPath = gc->CreatePath();
+        glowPath.AddRoundedRectangle(
+            position.x - offset, position.y - offset,  // Смещение за границы основного объекта
+            size.x + 2 * offset, size.y + 2 * offset,  // Увеличенный размер
+            10 + offset);  // Увеличенный радиус закругления
+        gc->FillPath(glowPath);
+    }
+
+    // Рендерим закругленный прямоугольник для неактивного состояния
+    gc->SetBrush(wxBrush(wxColour(19, 21, 27)));  // Светло-серый цвет
+    gc->SetPen(wxColour(27, 30, 38));
+    path.AddRoundedRectangle(position.x, position.y, size.x, size.y, 10);  // Закругленный прямоугольник
+    gc->FillPath(path);
+    gc->StrokePath(path);
+
+    int starSize = 45;
+    int starX = position.x + (size.x - starSize) / 2;
+    int starY = position.y + (size.y - starSize) / 2;
+    gc->DrawBitmap(m_starBitmap, starX + 1, starY, starSize, starSize);
 }

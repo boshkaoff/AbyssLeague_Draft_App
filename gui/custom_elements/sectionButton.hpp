@@ -16,6 +16,9 @@ public:
     void SetPos(wxPoint& pos);
 
 private:
+
+    void RenderGlow(wxGraphicsContext* gc);
+
     wxBitmap m_icon;
     wxPoint m_position;
     wxSize m_size;

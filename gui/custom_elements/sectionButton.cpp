@@ -8,6 +8,11 @@ SectionButton::SectionButton(const wxBitmap& icon, const wxPoint& position, cons
 void SectionButton::Render(wxGraphicsContext* gc)
 {
     wxColour backgroundColor = m_isPressed ? wxColour(19, 21, 27) : wxColour(14, 16, 20);  // Цвет при нажатии
+
+    if (m_isPressed) {
+        RenderGlow(gc);
+    }
+
     gc->SetBrush(wxBrush(backgroundColor));
     gc->SetPen(*wxTRANSPARENT_PEN);  // Без границы
 
@@ -52,4 +57,28 @@ int SectionButton::GetGroupId() const
 void SectionButton::SetPos(wxPoint& pos)
 {
     m_position = pos;
+}
+
+void SectionButton::RenderGlow(wxGraphicsContext* gc)
+{
+    const int numIterations = 20;  // Количество итераций для свечения
+    const int maxGlowOffset = 15;  // Максимальный размер свечения
+
+    for (int i = 0; i < numIterations; ++i)
+    {
+        double factor = static_cast<double>(i) / numIterations;  // Коэффициент для уменьшения альфа-канала и смещения
+        int offset = static_cast<int>(maxGlowOffset * factor);  // Увеличение радиуса свечения
+        int alpha = static_cast<int>(20 * (1.0 - factor));  // Плавное уменьшение прозрачности (альфа)
+
+        wxColour glowColor(48, 49, 71, alpha);  // Цвет свечения с уменьшением прозрачности
+        gc->SetBrush(wxBrush(glowColor));
+
+        // Создание пути для увеличенного закругленного прямоугольника
+        wxGraphicsPath glowPath = gc->CreatePath();
+        glowPath.AddRoundedRectangle(
+            m_position.x - offset, m_position.y - offset,  // Смещение за границы основного объекта
+            m_size.x + 2 * offset, m_size.y + 2 * offset,  // Увеличенный размер
+            10 + offset);  // Увеличенный радиус закругления
+        gc->FillPath(glowPath);
+    }
 }

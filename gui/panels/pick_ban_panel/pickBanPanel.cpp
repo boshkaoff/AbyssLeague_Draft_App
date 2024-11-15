@@ -28,16 +28,26 @@ enum players {
 wxBEGIN_EVENT_TABLE(PickBanPanel, wxPanel)
 EVT_PAINT(PickBanPanel::OnPaint)
 EVT_LEFT_DOWN(PickBanPanel::OnMouseClick)
+EVT_MOUSEWHEEL(PickBanPanel::OnMouseWheel)
+EVT_KEY_DOWN(PickBanPanel::OnKeyDown)
 wxEND_EVENT_TABLE()
 
 PickBanPanel::PickBanPanel(wxWindow* parent)
-    : wxPanel(parent, al_id_panel::PICK_BAN_PANEL, wxPoint(PICK_BAN_POINT_X, PICK_BAN_POINT_Y), wxSize(PICK_BAN_SIZE_X, PICK_BAN_SIZE_Y), wxBORDER_NONE)
+    : wxPanel(parent, al_id_panel::PICK_BAN_PANEL, wxPoint(PICK_BAN_POINT_X, PICK_BAN_POINT_Y), wxSize(PICK_BAN_SIZE_X, PICK_BAN_SIZE_Y), wxBORDER_NONE),
+    m_scrollTimer(this)
 {
     background_bitmap = ResourceManager::GetBackground();
     SetBackgroundStyle(wxBG_STYLE_PAINT);
     SetBackgroundColour(al_colors::BACKGROUND_COLOR);
+
     InitUI();
     UpdateCharBoxes();  
+
+    m_scrollTimer.SetOwner(this);
+    Bind(wxEVT_TIMER, &PickBanPanel::OnScrollTimer, this);
+
+    // Установка фокуса для обработки клавиш
+    SetFocus();
 }
 
 PickBanPanel::~PickBanPanel()
@@ -85,7 +95,7 @@ void PickBanPanel::InitializeCharBoxes()
 
     // Создаём CharBox и добавляем их в кэш
     for (const auto& [name, data] : characterPool) {
-        wxBitmap charImage = ResourceManager::GetCharacterImage(name);
+        wxBitmap charImage = ResourceManager::GetCharacterImageICO(name);
         CharBox box(charImage, wxPoint(xPos, yPos), wxSize(BOX_WIDTH, BOX_HEIGHT), -1, name);
         box.SetOwnerLabel(data.first);
         box.SetElement(data.second);
@@ -98,6 +108,10 @@ void PickBanPanel::InitializeCharBoxes()
             yPos += BOX_HEIGHT + BOX_MARGIN_Y;
         }
     }
+
+    // Установка максимального смещения
+    int contentHeight = yPos + BOX_HEIGHT + BOX_MARGIN_Y;
+    m_maxScrollOffset = std::max(0, contentHeight - GetClientSize().GetHeight());
 }
 
 void PickBanPanel::UpdateCharBoxes()
@@ -121,8 +135,9 @@ void PickBanPanel::UpdateCharBoxes()
         }
 
         // Устанавливаем позицию для текущего `CharBox`
+        box.SetInactive();
         box.SetPosition(wxPoint(xPos, yPos));
-        m_charBoxes.push_back(box);
+        m_charBoxes.push_back(&box);
 
         // Обновляем позиции для следующего `CharBox`
         xPos += boxWidth;
@@ -136,11 +151,17 @@ void PickBanPanel::UpdateCharBoxes()
         }
     }
 
+    // Обновляем максимальное смещение после изменения количества боксов
+    int contentHeight = yPos + BOX_HEIGHT + BOX_MARGIN_Y;
+    m_maxScrollOffset = std::max(0, contentHeight - GetClientSize().GetHeight());
+
+    // Корректируем целевое и текущее смещение
+    m_targetScrollOffset = std::clamp(m_targetScrollOffset, 0, m_maxScrollOffset);
+    m_scrollOffset = std::clamp(m_scrollOffset, 0, m_maxScrollOffset);
+
     selectedBoxIndex = -1;  // Сбрасываем выбор
     Refresh();
 }
-
-
 
 void PickBanPanel::OnPaint(wxPaintEvent& event)
 {
@@ -157,46 +178,57 @@ void PickBanPanel::OnPaint(wxPaintEvent& event)
     wxSize size = GetSize();
     double width = size.GetWidth();
     double height = size.GetHeight();
-    double radius = 0;
 
     gc->SetBrush(wxBrush(al_colors::BACKGROUND_COLOR));
-    gc->DrawRoundedRectangle(0, 0, width, height, radius);
+    gc->DrawRectangle(0, 0, width, height);
 
     if (background_bitmap.IsOk())
     {
         gc->DrawBitmap(background_bitmap, -240, -180, al_consts::SCREEN_WEIGHT, al_consts::SCREEN_HEIGHT);
     }
 
+    // Сохраняем состояние контекста
+    gc->PushState();
+    // Сдвигаем координатную систему на величину скролла
+    gc->Translate(0, -m_scrollOffset);
+
     for (auto& box : m_charBoxes) {
-        box.Render(gc);
+        // Отрисовываем боксы, используя их исходные позиции
+        box->Render(gc);
     }
 
-    delete gc;
+    // Восстанавливаем состояние контекста
+    gc->PopState();
 
-    event.Skip();
+    delete gc;
 }
+
+
 
 void PickBanPanel::OnMouseClick(wxMouseEvent& event)
 {
     wxPoint mousePos = event.GetPosition();
+    // Корректируем позицию мыши с учетом скролла
+    mousePos.y += m_scrollOffset;
 
     for (size_t i = 0; i < m_charBoxes.size(); ++i) {
-        if (m_charBoxes[i].IsMouseOver(mousePos)) {
+        if (m_charBoxes[i]->IsMouseOver(mousePos) && m_charBoxes[i]->isActive()) {
             if (selectedBoxIndex != -1) {
-                m_charBoxes[selectedBoxIndex].Select(false);  
+                m_charBoxes[selectedBoxIndex]->Select(false);
             }
             selectedBoxIndex = i;
-            m_charBoxes[selectedBoxIndex].Select(true); 
+            m_charBoxes[selectedBoxIndex]->Select(true);
             Refresh();
             break;
         }
     }
 }
 
+
 std::string PickBanPanel::ConfirmSelection()
 {
     if (selectedBoxIndex != -1) {
-        return m_charBoxes[selectedBoxIndex].GetCharacterName();
+        return m_charBoxes[selectedBoxIndex]->GetCharacterName();
     }
     return "";  
 }
@@ -211,4 +243,62 @@ void PickBanPanel::SetElementFilter(const std::string& element)
 {
     m_currentElementFilter = element;
     UpdateCharBoxes();
+}
+
+void PickBanPanel::UpdatePickBoxes()
+{
+    for (auto c_b : m_charBoxes) {
+        c_b->UpdateStatus();
+    }
+    Refresh();
+}
+
+void PickBanPanel::OnMouseWheel(wxMouseEvent& event)
+{
+    int delta = event.GetWheelRotation();
+    int step = 120;
+
+    m_targetScrollOffset -= (delta / 120) * step;
+    m_targetScrollOffset = std::clamp(m_targetScrollOffset, 0, m_maxScrollOffset);
+
+    if (!m_scrollTimer.IsRunning())
+    {
+        m_scrollTimer.Start(5); // 16 ms ~ 60 FPS
+    }
+}
+
+
+void PickBanPanel::OnScrollTimer(wxTimerEvent& event)
+{
+    if (m_scrollOffset == m_targetScrollOffset)
+    {
+        m_scrollTimer.Stop();
+        return;
+    }
+
+    int delta = m_targetScrollOffset - m_scrollOffset;
+    int step = delta / 2; // Уменьшаем делитель для ускорения скроллинга
+
+    if (step == 0)
+        step = (delta > 0) ? 1 : -1;
+
+    m_scrollOffset += step;
+    Refresh();
+}
+
+void PickBanPanel::OnKeyDown(wxKeyEvent& event)
+{
+    int keyCode = event.GetKeyCode();
+    int step = 30;
+
+    if (keyCode == WXK_UP) {
+        m_scrollOffset -= step;
+    }
+    else if (keyCode == WXK_DOWN) {
+        m_scrollOffset += step;
+    }
+
+    m_scrollOffset = std::clamp(m_scrollOffset, 0, m_maxScrollOffset);
+    Refresh();
+    event.Skip();
 }

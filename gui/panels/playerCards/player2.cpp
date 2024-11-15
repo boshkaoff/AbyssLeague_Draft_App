@@ -55,7 +55,7 @@ void PlayerBadge2::Render(wxAutoBufferedPaintDC& dc, const wxPoint& position, co
     gc->StrokePath(path);
 
     // Custom font
-    wxFont font(16, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_EXTRABOLD, false, wxT("Noto Sans JP"));
+    wxFont font(14, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_MEDIUM, false, wxT("Noto Sans JP"));
     dc.SetFont(font);
 
     // Text color

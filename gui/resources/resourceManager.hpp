@@ -5,6 +5,8 @@
 #include <wx/image.h>
 #include <wx/mstream.h>
 
+#include <map>
+
 enum class ICONS
 {
     PYRO,
@@ -23,12 +25,18 @@ public:
     static wxBitmap GetBackground();
     static wxBitmap GetStar();
     static wxBitmap GetIcon(ICONS icon);
-    static wxBitmap GetCharacterImage(std::string name);
+    static wxBitmap GetCharacterImage(const std::string& name);
+    static wxBitmap GetCharacterImageICO(const std::string& name);
 
 private:
 
     static wxBitmap background;
     static wxBitmap star_back;
+
+    static std::map<std::string, wxBitmap> character_images;
+    static std::map<std::string, wxBitmap> character_images_ico;
+    static void LoadCharacterImage(const std::string& name, const unsigned char* data, size_t size);
+    static void LoadCharacterImageICO(const std::string& name, const unsigned char* data, size_t size);
 };
 
 #endif // RESOURCEMANAGER_H

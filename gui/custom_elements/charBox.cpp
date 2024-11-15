@@ -13,9 +13,13 @@ void CharBox::Render(wxGraphicsContext* gc)
         ? wxColour(80, 80, 80)  // Серый для неактивных
         : wxColour(14, 16, 20); // Обычный цвет
 
+    m_glowColor = (m_status == CharacterStatus::Picked || m_status == CharacterStatus::Banned)
+        ? wxColour(80, 80, 80)  // Серый для неактивных
+        : wxColour(48, 49, 71); // Обычный цвет
+
     // Цвет для выбранного состояния
-    if (m_isSelected) {
-        backgroundColor = wxColour(120, 120, 160); // Светлый оттенок для выбранного
+    if (m_isSelected || m_status != CharacterStatus::Available) {
+        RenderGlow(gc);
     }
 
     gc->SetBrush(wxBrush(backgroundColor));
@@ -27,7 +31,7 @@ void CharBox::Render(wxGraphicsContext* gc)
 
     if (m_characterImage.IsOk())
     {
-        wxSize charImageSize(64, 64);
+        wxSize charImageSize(m_characterImage.GetWidth(), m_characterImage.GetHeight());
         wxPoint charImagePos(m_position.x + (m_size.x - charImageSize.x) / 2, m_position.y + (m_size.y - charImageSize.y) / 2);
         gc->DrawBitmap(m_characterImage, charImagePos.x, charImagePos.y, charImageSize.x, charImageSize.y);
     }
@@ -48,22 +52,31 @@ void CharBox::Render(wxGraphicsContext* gc)
 
 void CharBox::UpdateStatus()
 {
-    const auto& pickedList = DraftDataManager::getCharacterPickList(m_group_id);
-    const auto& bannedList = DraftDataManager::getCharacterBanList(m_group_id);
+    const auto& pickedList = DraftDataManager::getCharacterPickList(1);
+    const auto& bannedList = DraftDataManager::getCharacterBanList(1);
 
     if (std::find(pickedList.begin(), pickedList.end(), m_charName) != pickedList.end()) {
         m_status = CharacterStatus::Picked;
+        std::cout << "Picked " << m_charName << std::endl;
     }
     else if (std::find(bannedList.begin(), bannedList.end(), m_charName) != bannedList.end()) {
         m_status = CharacterStatus::Banned;
+        m_isSelected = false;
+        std::cout << "Banned " << m_charName << std::endl;
     }
     else {
         m_status = CharacterStatus::Available;
+        std::cout << "Available " << m_charName << std::endl;
     }
 }
 
 void CharBox::Select(bool isSelected)
 {
+    if (m_status != CharacterStatus::Available) { 
+        m_isSelected = false;
+        std::cout << "m_is sle";
+        return;
+    }
     m_isSelected = isSelected;
 }
 
@@ -93,8 +106,48 @@ void CharBox::SetPosition(wxPoint point)
     m_position = point;
 }
 
+void CharBox::SetInactive()
+{
+    m_isSelected = false;
+}
+
+bool CharBox::isActive() const
+{
+    if (m_status == CharacterStatus::Available) {
+        return true;
+    }
+    else {
+        return false;
+    }
+}
+
+void CharBox::RenderGlow(wxGraphicsContext* gc)
+{
+    const int numIterations = 20;  // Количество итераций для свечения
+    const int maxGlowOffset = 15;  // Максимальный размер свечения
+
+    for (int i = 0; i < numIterations; ++i)
+    {
+        double factor = static_cast<double>(i) / numIterations;  // Коэффициент для уменьшения альфа-канала и смещения
+        int offset = static_cast<int>(maxGlowOffset * factor);  // Увеличение радиуса свечения
+        int alpha = static_cast<int>(20 * (1.0 - factor));  // Плавное уменьшение прозрачности (альфа)
+
+        wxColour glowColorWithAlpha(m_glowColor.Red(), m_glowColor.Green(), m_glowColor.Blue(), alpha);
+        gc->SetBrush(wxBrush(glowColorWithAlpha));
+
+        // Создание пути для увеличенного закругленного прямоугольника
+        wxGraphicsPath glowPath = gc->CreatePath();
+        glowPath.AddRoundedRectangle(
+            m_position.x - offset, m_position.y - offset,  // Смещение за границы основного объекта
+            m_size.x + 2 * offset, m_size.y + 2 * offset,  // Увеличенный размер
+            10 + offset);  // Увеличенный радиус закругления
+        gc->FillPath(glowPath);
+    }
+}
+
 bool CharBox::IsMouseOver(const wxPoint& mousePos) const
 {
     return mousePos.x >= m_position.x && mousePos.x <= m_position.x + m_size.x &&
         mousePos.y >= m_position.y && mousePos.y <= m_position.y + m_size.y;
 }
+

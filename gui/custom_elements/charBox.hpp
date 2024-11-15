@@ -32,8 +32,16 @@ public:
     void SetElement(std::string element);
     std::string GetElement() const { return m_charElement; }
     void SetPosition(wxPoint point);
+    wxPoint GetPosition() { return m_position; }
+
+    void SetInactive();
+    
+    bool isActive() const;
 
 private:
+
+    void RenderGlow(wxGraphicsContext* gc);
+
     wxBitmap m_characterImage;
     wxPoint m_position;
     wxSize m_size;
@@ -41,6 +49,7 @@ private:
     std::string m_charName;
     std::string m_charElement;
 
+    wxColour m_glowColor;
     CharacterStatus m_status = CharacterStatus::Available;
     bool m_isSelected = false;
     bool m_ownerLabel_one = false; 

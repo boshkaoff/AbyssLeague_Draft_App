@@ -2,6 +2,8 @@
 
 #include "../data_manager/dataManager.hpp"
 
+#include "../../web/draft_cummunicator/draftCommunicator.hpp"
+
 bool ScriptManager::pick_action = false;
 int ScriptManager::current_pick_queue = 0;
 std::vector<std::pair<bool, TypeOfPick>> ScriptManager::current_pick_pattern = {};
@@ -47,6 +49,12 @@ bool ScriptManager::Pick(const std::string& character) {
         std::cout << "We banned: " << character << "\n";
         DraftDataManager::setPlayerBan(1, character);
     }
+    std::string char_name = character;
+    
+    if (!DraftCommunicator::SendPick(char_name, action.second)) {
+        std::cout << "Error while pick" << std::endl;
+        return false;
+    }
 
     // Переход к следующему шагу
     int next_pick_queue = current_pick_queue + 1;
@@ -66,7 +74,6 @@ bool ScriptManager::EnemyPick(const std::string& character) {
         return false;
     }
 
-    // Проверка, если это не наш ход
     if (pick_action || current_pick_queue >= current_pick_pattern.size() || current_pick_pattern[current_pick_queue].first) {
         std::cerr << "It's not opponent's turn to pick or ban.\n";
         return false;

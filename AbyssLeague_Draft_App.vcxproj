@@ -149,7 +149,7 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions);_CRT_SECURE_NO_WARNINGS</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
     </ClCompile>
     <Link>
@@ -163,7 +163,7 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions);_CRT_SECURE_NO_WARNINGS</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalIncludeDirectories>$(WXWIN)\include;$(WXWIN)\include\msvc;$(VCPKG)\installed\x64-windows-static\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -184,7 +184,7 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>NDEBUG;_CONSOLE;DEBUG_MY_OWN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;DEBUG_MY_OWN;%(PreprocessorDefinitions);_CRT_SECURE_NO_WARNINGS</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalIncludeDirectories>$(WXWIN)\include;$(WXWIN)\include\msvc;$(VCPKG)\installed\x64-windows-static\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -215,12 +215,16 @@
     <ClCompile Include="gui\panels\playerCards\player2.cpp" />
     <ClCompile Include="gui\panels\playerCards\player.cpp" />
     <ClCompile Include="gui\resources\resourceManager.cpp" />
+    <ClCompile Include="web\draft_cummunicator\draftCommunicator.cpp" />
+    <ClCompile Include="web\server_communicator\serverCommunicator.cpp" />
+    <ClCompile Include="web\web_socket\webSocket.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core\app.hpp" />
     <ClInclude Include="core\data_manager\dataManager.hpp" />
     <ClInclude Include="core\script_manager\scriptManager.hpp" />
     <ClInclude Include="core\script_manager\scriptPatterns.h" />
+    <ClInclude Include="enum\type_of_pick.h" />
     <ClInclude Include="gui\custom_elements\Button.hpp" />
     <ClInclude Include="gui\custom_elements\charBox.hpp" />
     <ClInclude Include="gui\custom_elements\sectionButton.hpp" />
@@ -245,6 +249,9 @@
     <ClInclude Include="gui\resources\headers\zhongli.h" />
     <ClInclude Include="gui\resources\resourceManager.hpp" />
     <ClInclude Include="gui\ui_colors.h" />
+    <ClInclude Include="web\draft_cummunicator\draftCommunicator.hpp" />
+    <ClInclude Include="web\server_communicator\serverCommunicator.hpp" />
+    <ClInclude Include="web\web_socket\webSocket.hpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="gui\ui_consts.h" />

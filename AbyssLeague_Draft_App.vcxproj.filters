@@ -60,6 +60,15 @@
     <ClCompile Include="core\script_manager\scriptPatterns.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="web\server_communicator\serverCommunicator.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="web\draft_cummunicator\draftCommunicator.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="web\web_socket\webSocket.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core\app.hpp">
@@ -144,6 +153,18 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="gui\resources\headers\yomiya.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="web\server_communicator\serverCommunicator.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="web\draft_cummunicator\draftCommunicator.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="enum\type_of_pick.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="web\web_socket\webSocket.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

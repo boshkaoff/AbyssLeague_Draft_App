@@ -3,6 +3,8 @@
 #include "../gui/resources/resourceManager.hpp"
 #include "data_manager/dataManager.hpp"
 #include "script_manager/scriptManager.hpp"
+#include "../web/draft_cummunicator/draftCommunicator.hpp"
+#include "../web/web_socket/webSocket.hpp"
 
 #include <fstream>
 
@@ -98,7 +100,11 @@ bool MyApp::OnInit() {
 
         ResourceManager::Initialize();
         DraftDataManager::Initialize(jsonData);
-
+        DraftCommunicator::Init(DraftDataManager::getJwt());
+        WebSocketManager::Init(DraftDataManager::getJwt());
+#ifndef DEBUG_MY_OWN
+        WebSocketManager::startWebSocketConnection();
+#endif
         auto draft_type = DraftDataManager::getTypeOfDraft();
         ScriptState state;
         if (draft_type == "first_pick") {

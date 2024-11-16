@@ -2,10 +2,7 @@
 
 #include <vector>
 
-enum class TypeOfPick {
-	Ban,
-	Pick,
-};
+#include "../../enum/type_of_pick.h"
 
 namespace script_pattern {
 

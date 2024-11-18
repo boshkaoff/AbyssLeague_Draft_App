@@ -30,7 +30,7 @@ bool DraftCommunicator::SendPick(std::string& char_name, TypeOfPick type) {
     boost::thread([&communicator, &responsePromise, request_body, type_of_action]() {
         try {
             std::string response = communicator.send_post_request_with_token(
-                LINK_TO_SERVER, PORT_TO_SERVER, "/draft/" + type_of_action, request_body.dump(), jwt);
+                LINK_TO_SERVER, PORT_TO_SERVER, "/draft/pick", request_body.dump(), jwt);
             responsePromise.set_value(response);
         }
         catch (const std::exception& e) {

@@ -166,7 +166,7 @@ void WebSocketManager::listenForMessages() {
 
 void WebSocketManager::handleType(const nlohmann::json& json_)
 {
-    if (json_["type"] == "draft") {
+    if (json_["type"] == "match") {
         handleMatchSubtype(json_);
     }
     else {
@@ -175,8 +175,9 @@ void WebSocketManager::handleType(const nlohmann::json& json_)
 }
 
 void WebSocketManager::handleMatchSubtype(const nlohmann::json& json_) {
-    if (json_["subtype"] == "picked_character") {
+    if (json_["subtype"] == "draft") {
         handleEnemyPick(json_);
+        std::cout << "Handling opponent pick" << json_["character"].get<std::string>() << std::endl;
     }
     else if (json_["subtype"] == "banned_character") {
         handleEnemyBan(json_);

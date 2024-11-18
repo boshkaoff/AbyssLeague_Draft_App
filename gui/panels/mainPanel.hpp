@@ -58,6 +58,8 @@ private:
     void OnCloseButton(wxCommandEvent& event);
     void OnConfirmAction(wxCommandEvent& event);
 
+    void EnemyPickAccept(wxCommandEvent& event);
+
     int active_group;
 
     wxBitmap background_bitmap;

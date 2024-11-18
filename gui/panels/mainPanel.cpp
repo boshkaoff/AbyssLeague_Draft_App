@@ -14,7 +14,6 @@
 
 #include "../resources/resourceManager.hpp"
 
-
 wxBEGIN_EVENT_TABLE(MainPanel, wxPanel)
 EVT_PAINT(MainPanel::OnPaint)
 EVT_BUTTON(ID_CLOSE_BUTTON, MainPanel::OnCloseButton)
@@ -36,6 +35,7 @@ MainPanel::MainPanel(wxWindow* parent)
     Bind(wxEVT_LEFT_DOWN, &MainPanel::OnMouseLeftDown, this);
     Bind(wxEVT_COMMAND_BUTTON_CLICKED, &MainPanel::RefreshPanel, this, al_id::MAIN_PANEL_REFRESH);
     Bind(wxEVT_COMMAND_BUTTON_CLICKED, &MainPanel::UpdateActiveElements, this, al_id::MAIN_PANEL_UPDATE_PLAYERS_ACTIVE);
+    Bind(wxEVT_COMMAND_BUTTON_CLICKED, &MainPanel::EnemyPickAccept, this, al_id::MAIN_PANEL_ENEMY_PICK_ACCEPT);
 }
 
 MainPanel::~MainPanel()
@@ -209,6 +209,31 @@ void MainPanel::OnCloseButton(wxCommandEvent& event)
 void MainPanel::OnConfirmAction(wxCommandEvent& event)
 {
     if (!ScriptManager::isOurPick()) { return; }
+
+    TypeOfPick type_of_pick = ScriptManager::getCurrentActionType();
+
+    std::string char_name = pick_ban_panel->ConfirmSelection();
+    if (char_name.empty()) { return; }
+
+    if (!ScriptManager::Pick(char_name)) { return; }
+
+    if (type_of_pick == TypeOfPick::Ban) {
+        player_box_ban_vector[ScriptManager::getPickQueue()]->SetState(PickBoxState::Active);
+        player_box_ban_vector[ScriptManager::getPickQueue()]->SetCharacterBitmap(char_name);
+    }
+    else {
+        player_box_vector[ScriptManager::getPickQueue()]->SetState(PickBoxState::Active);
+        player_box_vector[ScriptManager::getPickQueue()]->SetCharacterBitmap(char_name);
+    }
+    ScriptManager::IncreasePickQueue();
+    pick_ban_panel->UpdatePickBoxes();
+    UpdateActiveElements(event);
+    Refresh();
+}
+
+void MainPanel::EnemyPickAccept(wxCommandEvent& event)
+{
+    if (ScriptManager::isOurPick()) { return; }
 
     TypeOfPick type_of_pick = ScriptManager::getCurrentActionType();
 

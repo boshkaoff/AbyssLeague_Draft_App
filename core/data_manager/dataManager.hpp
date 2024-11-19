@@ -27,6 +27,9 @@ public:
     static void setPlayerPick(int playerNum, const std::string& char_name);
     static void setPlayerBan(int playerNum, const std::string& char_name);
 
+    static std::string getPlayerPick(int playerNum);
+    static std::string getPlayerBan(int playerNum);
+
     static const PlayerData& getPlayerData(int playerNum);
 
     static std::string getNickname(int playerNum);
@@ -37,6 +40,8 @@ public:
     static std::string getJwt() { return jwt; }
     static std::string getTypeOfDraft() { return type_of_draft; }
     static std::string getMatchID();
+
+    static int getCharacterConstellations(int playerNum, const std::string& characterName);
 
 private:
 

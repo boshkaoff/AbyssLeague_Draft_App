@@ -119,6 +119,19 @@ void DraftDataManager::setPlayerBan(int playerNum, const std::string& char_name)
     }
 }
 
+std::string DraftDataManager::getPlayerPick(int playerNum)
+{
+    const auto& pickedCharacters = (playerNum == 1) ? player1.pickedCharacters : player2.pickedCharacters;
+    return !pickedCharacters.empty() ? pickedCharacters.back() : ""; // Возвращаем последний элемент или пустую строку
+}
+
+std::string DraftDataManager::getPlayerBan(int playerNum)
+{
+    const auto& bannedCharacters = (playerNum == 1) ? player1.bannedCharacters : player2.bannedCharacters;
+    return !bannedCharacters.empty() ? bannedCharacters.back() : ""; // Возвращаем последний элемент или пустую строку
+}
+
+
 const DraftDataManager::PlayerData& DraftDataManager::getPlayerData(int playerNum) {
     return (playerNum == 1) ? player1 : player2;
 }
@@ -143,4 +156,17 @@ const std::vector<std::string>& DraftDataManager::getCharacterBanList(int player
 
 std::string DraftDataManager::getMatchID() {
     return match_id;  
+}
+
+int DraftDataManager::getCharacterConstellations(int playerNum, const std::string& characterName) {
+    const auto& characterList = getCharacterList(playerNum);
+
+    for (const auto& character : characterList) {
+        if (character.name == characterName) {
+            return character.constellations;
+        }
+    }
+
+    // Если персонаж не найден, возвращаем -1 (или любое другое значение по умолчанию)
+    return -1;
 }

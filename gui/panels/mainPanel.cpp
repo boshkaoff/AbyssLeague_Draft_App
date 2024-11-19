@@ -58,11 +58,14 @@ void MainPanel::InitUI()
     for (int i = 0; i < 8; ++i) {
         player_box_vector.push_back(new PickBox());  
         enemy_box_vector.push_back(new PickBox());
+        enemy_box_vector[i]->IsRight();
     }
 
     for (int i = 0; i < 3; ++i) {
         player_box_ban_vector.push_back(new PickBox());
+        player_box_ban_vector[i]->IsBan();
         enemy_box_ban_vector.push_back(new PickBox());
+        enemy_box_ban_vector[i]->IsBan();
     }
 
     wxBitmap pyroIcon = ResourceManager::GetIcon(       ICONS::PYRO);    
@@ -83,8 +86,8 @@ void MainPanel::InitUI()
     section_buttons.push_back(new SectionButton(anemoIcon, wxDefaultPosition,    section_size, ELEMENT_ANEMO));
     section_buttons.push_back(new SectionButton(dendroIcon, wxDefaultPosition,   section_size, ELEMENT_DENDRO));
 
-    section_buttons.push_back(new SectionButton(dendroIcon, wxDefaultPosition,   section_size, PLAYER_ONE));
-    section_buttons.push_back(new SectionButton(dendroIcon, wxDefaultPosition,   section_size, PLAYER_TWO));
+    section_buttons.push_back(new SectionButton(wxBitmap(), wxDefaultPosition, section_size, PLAYER_ONE));
+    section_buttons.push_back(new SectionButton(wxBitmap(), wxDefaultPosition,   section_size, PLAYER_TWO));
 
     wxSize size = GetSize();
     double size_x = size.GetWidth();
@@ -163,28 +166,28 @@ void MainPanel::OnPaint(wxPaintEvent& event)
     int yOffset = 60; 
     for (int i = 0; i < player_box_vector.size(); ++i) {
         wxPoint position(-10, yOffset);  
-        player_box_vector[i]->Render(gc, position, wxSize(240, 112));  
+        player_box_vector[i]->Render(dc, position, wxSize(240, 112));  
         yOffset += 112 + 6;
     }
 
     yOffset = 60;
     for (int i = 0; i < enemy_box_vector.size(); ++i) {
         wxPoint position(width - 230, yOffset);  
-        enemy_box_vector[i]->Render(gc, position, wxSize(240, 112));  
+        enemy_box_vector[i]->Render(dc, position, wxSize(240, 112));  
         yOffset += 112 + 6;
     }
 
     int xOffset = 480;
     for (int i = 0; i < player_box_ban_vector.size(); ++i) {
         wxPoint position(xOffset, 10);
-        player_box_ban_vector[i]->Render(gc, position, wxSize(60, 60));
+        player_box_ban_vector[i]->Render(dc, position, wxSize(60, 60));
         xOffset += 60 + 20;
     }
 
     xOffset = width - 700;
     for (int i = 0; i < enemy_box_ban_vector.size(); ++i) {
         wxPoint position(xOffset, 10);
-        enemy_box_ban_vector[i]->Render(gc, position, wxSize(60, 60));
+        enemy_box_ban_vector[i]->Render(dc, position, wxSize(60, 60));
         xOffset += 60 + 20;
     }
 
@@ -211,50 +214,85 @@ void MainPanel::OnConfirmAction(wxCommandEvent& event)
     if (!ScriptManager::isOurPick()) { return; }
 
     TypeOfPick type_of_pick = ScriptManager::getCurrentActionType();
+    int uiQueueIndex = ScriptManager::getCurrentPlayerUIQueue(type_of_pick);
 
     std::string char_name = pick_ban_panel->ConfirmSelection();
     if (char_name.empty()) { return; }
 
     if (!ScriptManager::Pick(char_name)) { return; }
 
+    bool isSecondPick = (DraftDataManager::getTypeOfDraft() == "second_pick");
+
     if (type_of_pick == TypeOfPick::Ban) {
-        player_box_ban_vector[ScriptManager::getPickQueue()]->SetState(PickBoxState::Active);
-        player_box_ban_vector[ScriptManager::getPickQueue()]->SetCharacterBitmap(char_name);
+        auto& targetVector = isSecondPick ? enemy_box_ban_vector : player_box_ban_vector;
+        int player_num = isSecondPick ? 2 : 1;
+        if (uiQueueIndex < targetVector.size()) {  // Проверка выхода за границы
+            targetVector[uiQueueIndex]->SetState(PickBoxState::Active);
+            targetVector[uiQueueIndex]->SetCharacterBitmap(char_name);
+            targetVector[uiQueueIndex]->SetConstalations(DraftDataManager::getCharacterConstellations(player_num, char_name));
+        }
     }
-    else {
-        player_box_vector[ScriptManager::getPickQueue()]->SetState(PickBoxState::Active);
-        player_box_vector[ScriptManager::getPickQueue()]->SetCharacterBitmap(char_name);
+    else if (type_of_pick == TypeOfPick::Pick) {
+        auto& targetVector = isSecondPick ? enemy_box_vector : player_box_vector;
+        int player_num = isSecondPick ? 2 : 1;
+        if (uiQueueIndex < targetVector.size()) {  // Проверка выхода за границы
+            targetVector[uiQueueIndex]->SetState(PickBoxState::Active);
+            targetVector[uiQueueIndex]->SetCharacterBitmap(char_name);
+            targetVector[uiQueueIndex]->SetConstalations(DraftDataManager::getCharacterConstellations(player_num,char_name));
+        }
     }
+
     ScriptManager::IncreasePickQueue();
     pick_ban_panel->UpdatePickBoxes();
     UpdateActiveElements(event);
     Refresh();
 }
+
 
 void MainPanel::EnemyPickAccept(wxCommandEvent& event)
 {
     if (ScriptManager::isOurPick()) { return; }
 
     TypeOfPick type_of_pick = ScriptManager::getCurrentActionType();
+    int uiQueueIndex = ScriptManager::getCurrentEnemyUIQueue(type_of_pick);
 
-    std::string char_name = pick_ban_panel->ConfirmSelection();
-    if (char_name.empty()) { return; }
-
-    if (!ScriptManager::Pick(char_name)) { return; }
-
+    std::string char_name;
     if (type_of_pick == TypeOfPick::Ban) {
-        player_box_ban_vector[ScriptManager::getPickQueue()]->SetState(PickBoxState::Active);
-        player_box_ban_vector[ScriptManager::getPickQueue()]->SetCharacterBitmap(char_name);
+        char_name = DraftDataManager::getPlayerBan(2);
     }
     else {
-        player_box_vector[ScriptManager::getPickQueue()]->SetState(PickBoxState::Active);
-        player_box_vector[ScriptManager::getPickQueue()]->SetCharacterBitmap(char_name);
+        char_name = DraftDataManager::getPlayerPick(2);
     }
+    if (char_name.empty()) { return; }
+
+    bool isSecondPick = (DraftDataManager::getTypeOfDraft() == "second_pick");
+
+    if (type_of_pick == TypeOfPick::Ban) {
+        auto& targetVector = isSecondPick ? player_box_ban_vector : enemy_box_ban_vector;
+        int player_num = isSecondPick ? 1 : 2;
+        if (uiQueueIndex < targetVector.size()) {  // Проверка выхода за границы
+            targetVector[uiQueueIndex]->SetState(PickBoxState::Active);
+            targetVector[uiQueueIndex]->SetCharacterBitmap(char_name);
+            targetVector[uiQueueIndex]->SetConstalations(DraftDataManager::getCharacterConstellations(player_num, char_name));
+        }
+    }
+    else if (type_of_pick == TypeOfPick::Pick) {
+        auto& targetVector = isSecondPick ? player_box_vector : enemy_box_vector;
+        int player_num = isSecondPick ? 1 : 2;
+        if (uiQueueIndex < targetVector.size()) {  // Проверка выхода за границы
+            targetVector[uiQueueIndex]->SetState(PickBoxState::Active);
+            targetVector[uiQueueIndex]->SetCharacterBitmap(char_name);
+            targetVector[uiQueueIndex]->SetConstalations(DraftDataManager::getCharacterConstellations(player_num, char_name));
+        }
+    }
+
+    ScriptManager::IncreaseEnemyQueue(type_of_pick);
     ScriptManager::IncreasePickQueue();
     pick_ban_panel->UpdatePickBoxes();
     UpdateActiveElements(event);
     Refresh();
 }
+
 
 void MainPanel::OnMinimizeButton(wxCommandEvent& event)
 {
@@ -280,6 +318,7 @@ void MainPanel::OnMouseLeftDown(wxMouseEvent& event)
                 SetActiveGroup(-1);
                 button->OnMouseDown(wxPoint(0, 0));
                 active_group = -2;
+                std::cout << "On mouse left down" << std::endl;
             }
             else {
                 SetActiveGroup(group_id);
@@ -338,31 +377,61 @@ void MainPanel::UpdateActivePlayers()
 
 void MainPanel::UpdateActivePickBox()
 {
-    TypeOfPick currentAction = ScriptManager::getCurrentActionType();
-    bool isPlayer = ScriptManager::isOurPick();
-
-    // Определяем, какой вектор боксов использовать
-    std::vector<PickBox*>* targetVector = nullptr;
-
-    if (currentAction == TypeOfPick::Pick) {
-        targetVector = isPlayer ? &player_box_vector : &enemy_box_vector;
-    }
-    else if (currentAction == TypeOfPick::Ban) {
-        targetVector = isPlayer ? &player_box_ban_vector : &enemy_box_ban_vector;
-    }
-
-    if (!targetVector || targetVector->empty()) {
-        std::cerr << "Error: No boxes available for current action!" << std::endl;
+    if (ScriptManager::isDraftComplete()) {
+        std::cerr << "Draft is complete. No active pick box to update." << std::endl;
         return;
     }
 
-    // Обновляем состояние текущего бокса на "Action"
-    for (auto* box : *targetVector) {
-        if (box->getState() == PickBoxState::Inactive) {
-            box->SetState(PickBoxState::Action);
-            break; // Устанавливаем только для одного бокса
+    // Определяем текущий тип драфта
+    bool isSecondPick = (DraftDataManager::getTypeOfDraft() == "second_pick");
+
+    // Получаем текущий тип действия и владельца действия
+    TypeOfPick currentAction = ScriptManager::getCurrentActionType();
+    bool isPlayer = ScriptManager::isOurPick();
+
+    // Определяем вектор для обновления и соответствующий индекс
+    std::vector<PickBox*>* targetVector = nullptr;
+    int uiQueueIndex = 0; // Индекс начинается с 0
+
+    if (currentAction == TypeOfPick::Pick) {
+        // Выбираем массив для пиков
+        if (isSecondPick) {
+            targetVector = isPlayer ? &enemy_box_vector : &player_box_vector;
+            uiQueueIndex = isPlayer ? ScriptManager::getCurrentPlayerUIQueue(TypeOfPick::Pick)
+                : ScriptManager::getCurrentEnemyUIQueue(TypeOfPick::Pick);
+        }
+        else {
+            targetVector = isPlayer ? &player_box_vector : &enemy_box_vector;
+            uiQueueIndex = isPlayer ? ScriptManager::getCurrentPlayerUIQueue(TypeOfPick::Pick)
+                : ScriptManager::getCurrentEnemyUIQueue(TypeOfPick::Pick);
         }
     }
+    else if (currentAction == TypeOfPick::Ban) {
+        // Выбираем массив для банов
+        if (isSecondPick) {
+            targetVector = isPlayer ? &enemy_box_ban_vector : &player_box_ban_vector;
+            uiQueueIndex = isPlayer ? ScriptManager::getCurrentPlayerUIQueue(TypeOfPick::Ban)
+                : ScriptManager::getCurrentEnemyUIQueue(TypeOfPick::Ban);
+        }
+        else {
+            targetVector = isPlayer ? &player_box_ban_vector : &enemy_box_ban_vector;
+            uiQueueIndex = isPlayer ? ScriptManager::getCurrentPlayerUIQueue(TypeOfPick::Ban)
+                : ScriptManager::getCurrentEnemyUIQueue(TypeOfPick::Ban);
+        }
+    }
+
+    // Проверяем валидность вектора и индекса
+    if (!targetVector || uiQueueIndex < 0 || uiQueueIndex >= targetVector->size()) {
+        std::cerr << "Error: Invalid box selection or empty vector." << std::endl;
+        return;
+    }
+
+    std::cout << "Updating PickBox at index: " << uiQueueIndex << " for "
+        << (isPlayer ? "player" : "opponent") << "\n";
+
+    // Обновляем состояние бокса
+    PickBox* activeBox = (*targetVector)[uiQueueIndex];
+    activeBox->SetState(PickBoxState::Action);
 }
 
 void MainPanel::UpdateActiveElements(wxCommandEvent& event)

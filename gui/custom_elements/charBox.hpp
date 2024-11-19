@@ -23,6 +23,7 @@ public:
 
     void Render(wxGraphicsContext* gc);
     void UpdateStatus();
+
     bool IsMouseOver(const wxPoint& mousePos) const;
     void Select(bool isSelected); 
     bool IsSelected() const;      

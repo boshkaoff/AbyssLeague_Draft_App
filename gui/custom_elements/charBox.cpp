@@ -9,13 +9,19 @@ CharBox::CharBox(const wxBitmap& characterImage, const wxPoint& position, const 
 
 void CharBox::Render(wxGraphicsContext* gc)
 {
-    wxColour backgroundColor = (m_status == CharacterStatus::Picked || m_status == CharacterStatus::Banned)
-        ? wxColour(80, 80, 80)  // Серый для неактивных
-        : wxColour(14, 16, 20); // Обычный цвет
-
-    m_glowColor = (m_status == CharacterStatus::Picked || m_status == CharacterStatus::Banned)
-        ? wxColour(80, 80, 80)  // Серый для неактивных
-        : wxColour(48, 49, 71); // Обычный цвет
+    wxColour backgroundColor;
+    if (m_status == CharacterStatus::Picked) {
+        backgroundColor = wxColour(71, 168, 232);
+        m_glowColor = wxColour(71, 168, 232);
+    }
+    else if (m_status == CharacterStatus::Banned) {
+        backgroundColor = wxColour(222, 70, 85);
+        m_glowColor = wxColour(222, 70, 85);
+    }
+    else {
+        backgroundColor = wxColour(48, 49, 71);
+        m_glowColor = wxColour(48, 49, 71);
+    }
 
     // Цвет для выбранного состояния
     if (m_isSelected || m_status != CharacterStatus::Available) {
@@ -23,37 +29,45 @@ void CharBox::Render(wxGraphicsContext* gc)
     }
 
     gc->SetBrush(wxBrush(backgroundColor));
-    gc->SetPen(*wxTRANSPARENT_PEN);
+    gc->SetPen(wxPen(wxColour(16, 18, 22),3));
+    gc->DrawRoundedRectangle(m_position.x, m_position.y, m_size.x, m_size.y, 10);
 
     wxGraphicsPath path = gc->CreatePath();
     path.AddRoundedRectangle(m_position.x, m_position.y, m_size.x, m_size.y, 10);
     gc->FillPath(path);
 
+
+
     if (m_characterImage.IsOk())
     {
-        wxSize charImageSize(m_characterImage.GetWidth(), m_characterImage.GetHeight());
-        wxPoint charImagePos(m_position.x + (m_size.x - charImageSize.x) / 2, m_position.y + (m_size.y - charImageSize.y) / 2);
-        gc->DrawBitmap(m_characterImage, charImagePos.x, charImagePos.y, charImageSize.x, charImageSize.y);
+        wxPoint charImagePos(m_position.x + (m_size.x - m_size.x) / 2, m_position.y + (m_size.y - m_size.y) / 2);
+        wxImage characterImage = m_characterImage.ConvertToImage();
+        wxImage resizedImage = characterImage.Rescale(128, 128, wxIMAGE_QUALITY_HIGH);
+        wxBitmap resizedBitmap(resizedImage);
+        gc->DrawBitmap(resizedBitmap, charImagePos.x + 7.5, charImagePos.y, m_size.y, m_size.y);
     }
 
     gc->SetFont(wxFont(10, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL), *wxWHITE);
     if (m_ownerLabel_one && m_ownerLabel_two) {
-        gc->DrawText("Both Players", m_position.x + 10, m_position.y + 30);
+        //gc->DrawText("Both Players", m_position.x + 10, m_position.y + 30);
     }
     else if (m_ownerLabel_one) {
-        gc->DrawText("Player 1", m_position.x + 10, m_position.y + 30);
+        //gc->DrawText("Player 1", m_position.x + 10, m_position.y + 30);
     }
     else if (m_ownerLabel_two) {
-        gc->DrawText("Player 2", m_position.x + 10, m_position.y + 30);
+      //  gc->DrawText("Player 2", m_position.x + 10, m_position.y + 30);
     }
 
-    gc->DrawText(m_charName, m_position.x + 10, m_position.y + 10);
+    //gc->DrawText(m_charName, m_position.x + 10, m_position.y + 10);
 }
 
 void CharBox::UpdateStatus()
 {
     const auto& pickedList = DraftDataManager::getCharacterPickList(1);
     const auto& bannedList = DraftDataManager::getCharacterBanList(1);
+
+    const auto& pickedEnemyList = DraftDataManager::getCharacterPickList(2);
+    const auto& bannedEnemyList = DraftDataManager::getCharacterBanList(2);
 
     if (std::find(pickedList.begin(), pickedList.end(), m_charName) != pickedList.end()) {
         m_status = CharacterStatus::Picked;
@@ -64,10 +78,19 @@ void CharBox::UpdateStatus()
         m_isSelected = false;
         std::cout << "Banned " << m_charName << std::endl;
     }
+    else if (std::find(pickedEnemyList.begin(), pickedEnemyList.end(), m_charName) != pickedEnemyList.end()) {
+        m_status = CharacterStatus::Picked;
+        std::cout << "Picked Enemy " << m_charName << std::endl;
+    }
+    else if (std::find(bannedEnemyList.begin(), bannedEnemyList.end(), m_charName) != bannedEnemyList.end()) {
+        m_status = CharacterStatus::Banned;
+        m_isSelected = false;
+        std::cout << "Banned Enemy " << m_charName << std::endl;
+    }
     else {
         m_status = CharacterStatus::Available;
-        std::cout << "Available " << m_charName << std::endl;
     }
+    
 }
 
 void CharBox::Select(bool isSelected)

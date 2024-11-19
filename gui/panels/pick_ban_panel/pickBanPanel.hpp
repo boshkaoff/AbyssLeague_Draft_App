@@ -13,6 +13,7 @@ public:
     ~PickBanPanel(); 
 
     void UpdateCharBoxes();
+
     std::string ConfirmSelection(); 
 
     void SetPlayerFilter(int player);         
@@ -25,7 +26,6 @@ private:
     void OnScrollTimer(wxTimerEvent& event);
 
     void OnKeyDown(wxKeyEvent& event);
-
 
     void InitUI();
     void InitializeCharBoxes();

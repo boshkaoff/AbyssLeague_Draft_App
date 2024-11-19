@@ -117,6 +117,7 @@ void PickBanPanel::InitializeCharBoxes()
 void PickBanPanel::UpdateCharBoxes()
 {
     m_charBoxes.clear();
+    std::cout << "m_charBoxes clear" << std::endl;
 
     int xPos = BOX_MARGIN_X;
     int yPos = BOX_MARGIN_Y;
@@ -247,11 +248,12 @@ void PickBanPanel::SetElementFilter(const std::string& element)
 
 void PickBanPanel::UpdatePickBoxes()
 {
-    for (auto c_b : m_charBoxes) {
-        c_b->UpdateStatus();
+    for (auto& c_b : m_cachedCharBoxes) {
+        c_b.UpdateStatus();
     }
     Refresh();
 }
+
 
 void PickBanPanel::OnMouseWheel(wxMouseEvent& event)
 {

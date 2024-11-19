@@ -6,6 +6,8 @@
 #include "../web/draft_cummunicator/draftCommunicator.hpp"
 #include "../web/web_socket/webSocket.hpp"
 
+#include "../debug/DebugWindow.hpp"
+
 #include <fstream>
 
 wxIMPLEMENT_APP(MyApp);
@@ -63,19 +65,37 @@ bool MyApp::OnInit() {
         "second_player": "PlayerTwo",
         "characters": {
             "first_player": [
-                {"name": "Diluc", "constellations": 2, "level": 90, "rarity": 5, "element": "pyro"},
-                {"name": "Kaeya", "constellations": 1, "level": 70, "rarity": 4, "element": "cryo"},
-                {"name": "Bennett", "constellations": 6, "level": 80, "rarity": 4, "element": "pyro"},
-                {"name": "Xiangling", "constellations": 3, "level": 80, "rarity": 4, "element": "pyro"},
-                {"name": "Barbara", "constellations": 5, "level": 70, "rarity": 4, "element": "hydro"},
-                {"name": "Razor", "constellations": 2, "level": 60, "rarity": 4, "element": "electro"},
                 {"name": "Albedo", "constellations": 0, "level": 85, "rarity": 5, "element": "geo"},
-                {"name": "Mona", "constellations": 4, "level": 90, "rarity": 5, "element": "hydro"},
+                {"name": "Alhaitam", "constellations": 1, "level": 90, "rarity": 5, "element": "dendro"},
+                {"name": "Aloy", "constellations": 0, "level": 80, "rarity": 5, "element": "cryo"},
+                {"name": "Alre", "constellations": 2, "level": 70, "rarity": 4, "element": "geo"},
+                {"name": "Amber", "constellations": 4, "level": 60, "rarity": 4, "element": "pyro"},
+                {"name": "Baizhu", "constellations": 3, "level": 90, "rarity": 5, "element": "dendro"},
+                {"name": "Barbara", "constellations": 6, "level": 70, "rarity": 4, "element": "hydro"},
+                {"name": "Beidou", "constellations": 2, "level": 80, "rarity": 4, "element": "electro"},
+                {"name": "Bennet", "constellations": 6, "level": 80, "rarity": 4, "element": "pyro"},
+                {"name": "Candace", "constellations": 3, "level": 70, "rarity": 4, "element": "hydro"},
+                {"name": "Charlotte", "constellations": 0, "level": 60, "rarity": 4, "element": "cryo"},
+                {"name": "Chongun", "constellations": 5, "level": 80, "rarity": 4, "element": "cryo"},
+                {"name": "Clorinde", "constellations": 1, "level": 90, "rarity": 5, "element": "electro"},
+                {"name": "Collei", "constellations": 4, "level": 70, "rarity": 4, "element": "dendro"},
+                {"name": "Cyno", "constellations": 2, "level": 90, "rarity": 5, "element": "electro"},
+                {"name": "Dehya", "constellations": 1, "level": 80, "rarity": 5, "element": "pyro"},
+                {"name": "Diona", "constellations": 6, "level": 70, "rarity": 4, "element": "cryo"},
+                {"name": "Dori", "constellations": 3, "level": 60, "rarity": 4, "element": "electro"},
+                {"name": "Eula", "constellations": 0, "level": 90, "rarity": 5, "element": "cryo"},
+                {"name": "Faruzan", "constellations": 1, "level": 70, "rarity": 4, "element": "anemo"},
+                {"name": "Itto", "constellations": 2, "level": 90, "rarity": 5, "element": "geo"},
+                {"name": "Miko", "constellations": 4, "level": 80, "rarity": 5, "element": "electro"},
+                {"name": "Qiqi", "constellations": 3, "level": 70, "rarity": 5, "element": "cryo"},
+                {"name": "Yanfei", "constellations": 5, "level": 80, "rarity": 4, "element": "pyro"},
+                {"name": "Yaoyao", "constellations": 2, "level": 70, "rarity": 4, "element": "dendro"},
+                {"name": "Yelan", "constellations": 1, "level": 90, "rarity": 5, "element": "hydro"},
+                {"name": "Yomiya", "constellations": 4, "level": 90, "rarity": 5, "element": "pyro"},
+                {"name": "Yunjin", "constellations": 3, "level": 80, "rarity": 4, "element": "geo"},
                 {"name": "Zhongli", "constellations": 1, "level": 90, "rarity": 5, "element": "geo"},
-                {"name": "Fischl", "constellations": 6, "level": 70, "rarity": 4, "element": "electro"},
-                {"name": "Venti", "constellations": 0, "level": 80, "rarity": 5, "element": "anemo"},
-                {"name": "Noelle", "constellations": 6, "level": 60, "rarity": 4, "element": "geo"}
-            ],
+                {"name": "Diluc", "constellations": 5, "level": 90, "rarity": 5, "element": "geo"}
+                ],
             "second_player": [
                 {"name": "Xiao", "constellations": 1, "level": 90, "rarity": 5, "element": "anemo"},
                 {"name": "Qiqi", "constellations": 3, "level": 75, "rarity": 5, "element": "cryo"},
@@ -87,12 +107,16 @@ bool MyApp::OnInit() {
                 {"name": "Chongyun", "constellations": 2, "level": 80, "rarity": 4, "element": "cryo"},
                 {"name": "Razor", "constellations": 2, "level": 60, "rarity": 4, "element": "electro"},
                 {"name": "Albedo", "constellations": 0, "level": 85, "rarity": 5, "element": "geo"},
-                {"name": "Mona", "constellations": 4, "level": 90, "rarity": 5, "element": "hydro"}
+                {"name": "Mona", "constellations": 4, "level": 90, "rarity": 5, "element": "hydro"},
+                {"name": "Diluc", "constellations": 1, "level": 90, "rarity": 5, "element": "geo"}
             ]
         }
     })";
 
         nlohmann::json jsonData = nlohmann::json::parse(jsonString);
+
+        DebugWindow* debug_window = new DebugWindow("Debug");
+        debug_window->Show();
 
 #endif // DEBUG_MY_OWN
 

@@ -23,8 +23,11 @@ void SectionButton::Render(wxGraphicsContext* gc)
     if (m_icon.IsOk())
     {
         wxSize iconSize(32, 32);  // Размер иконки
+        wxImage icon_resize = m_icon.ConvertToImage();
+        wxImage resizedImage = icon_resize.Rescale(32, 32, wxIMAGE_QUALITY_HIGH);
+        wxBitmap resizedBitmap(resizedImage);
         wxPoint iconPos(m_position.x + (m_size.x - iconSize.x) / 2, m_position.y + (m_size.y - iconSize.y) / 2);
-        gc->DrawBitmap(m_icon, iconPos.x, iconPos.y, iconSize.x, iconSize.y);
+        gc->DrawBitmap(icon_resize, iconPos.x, iconPos.y, iconSize.x, iconSize.y);
     }
 }
 

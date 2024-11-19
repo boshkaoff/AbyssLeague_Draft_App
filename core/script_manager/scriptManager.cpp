@@ -1,10 +1,18 @@
 ﻿#include "scriptManager.hpp"
 
+#include "wx/wx.h"
+
 #include "../data_manager/dataManager.hpp"
+#include "../../gui/panels_id.h"
+#include "../../gui/methods_id.h"
 
 #include "../../web/draft_cummunicator/draftCommunicator.hpp"
 
 bool ScriptManager::pick_action = false;
+int ScriptManager::player_ban_ui_queue = 0;
+int ScriptManager::enemy_ban_ui_queue = 0;
+int ScriptManager::player_pick_ui_queue = 0;
+int ScriptManager::enemy_pick_ui_queue = 0;
 int ScriptManager::current_pick_queue = 0;
 std::vector<std::pair<bool, TypeOfPick>> ScriptManager::current_pick_pattern = {};
 
@@ -13,6 +21,10 @@ void ScriptManager::StartScript(ScriptState state)
 	pick_action = (state == ScriptState::First);
 	setPickPattern(state);
 	current_pick_queue = 0;
+    player_ban_ui_queue = 0;
+    enemy_ban_ui_queue = 0;
+    player_pick_ui_queue = 0;
+    enemy_pick_ui_queue = 0;
 }
 
 void ScriptManager::setPickPattern(ScriptState state) {
@@ -44,27 +56,24 @@ bool ScriptManager::Pick(const std::string& character) {
     if (action.second == TypeOfPick::Pick) {
         std::cout << "We picked: " << character << "\n";
         DraftDataManager::setPlayerPick(1, character);
+        player_pick_ui_queue++;
     }
     else {
         std::cout << "We banned: " << character << "\n";
         DraftDataManager::setPlayerBan(1, character);
+        player_ban_ui_queue++;
     }
     std::string char_name = character;
     
+#ifndef DEBUG_MY_OWN
+
     if (!DraftCommunicator::SendPick(char_name, action.second)) {
         std::cout << "Error while pick" << std::endl;
         return false;
     }
 
-    // Переход к следующему шагу
-    int next_pick_queue = current_pick_queue + 1;
-    if (next_pick_queue < current_pick_pattern.size()) {
-        pick_action = current_pick_pattern[next_pick_queue].first;
-    }
-    else {
-        std::cout << "Draft completed.\n";
-        return false;
-    }
+#endif
+
     return true;
 }
 
@@ -74,6 +83,7 @@ bool ScriptManager::EnemyPick(const std::string& character) {
         return false;
     }
 
+    std::cout << "current_pick_queue" << current_pick_queue << std::endl;
     if (pick_action || current_pick_queue >= current_pick_pattern.size() || current_pick_pattern[current_pick_queue].first) {
         std::cerr << "It's not opponent's turn to pick or ban.\n";
         return false;
@@ -89,14 +99,13 @@ bool ScriptManager::EnemyPick(const std::string& character) {
         DraftDataManager::setPlayerBan(2, character);
     }
 
-    // Переход к следующему шагу
-    ++current_pick_queue;
-    if (current_pick_queue < current_pick_pattern.size()) {
-        pick_action = current_pick_pattern[current_pick_queue].first;
-    }
-    else {
-        std::cout << "Draft completed.\n";
-        return false;
+    wxWindow* panel = wxWindow::FindWindowById(al_id_panel::MAIN_PANEL);
+    std::cout << "Panel trying found" << std::endl;
+    if (panel)
+    {
+        std::cout << "Panel Refreshing trying almost" << std::endl;
+        wxCommandEvent buttonEvent(wxEVT_COMMAND_BUTTON_CLICKED, al_id::MAIN_PANEL_ENEMY_PICK_ACCEPT);
+        wxPostEvent(panel, buttonEvent);
     }
 
     return true;
@@ -112,4 +121,36 @@ TypeOfPick ScriptManager::getCurrentActionType() {
 // Проверить, завершен ли драфт
 bool ScriptManager::isDraftComplete() {
     return current_pick_queue >= current_pick_pattern.size();
+}
+
+void ScriptManager::IncreasePickQueue()
+{
+    current_pick_queue++;
+    if (current_pick_queue < current_pick_pattern.size()) {
+        pick_action = current_pick_pattern[current_pick_queue].first;
+    }
+    else {
+        std::cout << "Draft completed.\n";
+    }
+}
+
+void ScriptManager::IncreaseEnemyQueue(TypeOfPick type)
+{
+    if (type == TypeOfPick::Ban)
+    {
+        enemy_ban_ui_queue++;
+    }
+    else
+    {
+        enemy_pick_ui_queue++;
+    }
+}
+
+// Возвращаем текущий индекс для UI
+int ScriptManager::getCurrentPlayerUIQueue(TypeOfPick type) {
+    return (type == TypeOfPick::Ban) ? player_ban_ui_queue : player_pick_ui_queue;
+}
+
+int ScriptManager::getCurrentEnemyUIQueue(TypeOfPick type) {
+    return (type == TypeOfPick::Ban) ? enemy_ban_ui_queue : enemy_pick_ui_queue;
 }

@@ -151,6 +151,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions);_CRT_SECURE_NO_WARNINGS</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -176,7 +177,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(VCPKG)\installed\x64-windows-static\lib;$(WXWIN)\lib\vc_x64_lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>opencv_core4.lib;opencv_imgcodecs4.lib;opencv_imgproc4.lib;opencv_highgui4.lib;opencv_videoio4.lib;opencv_features2d4.lib;opencv_calib3d4.lib;opencv_objdetect4.lib;opencv_dnn4.lib;boost_system-vc143-mt-x64-1_85.lib;boost_thread-vc143-mt-x64-1_85.lib;boost_chrono-vc143-mt-x64-1_85.lib;boost_filesystem-vc143-mt-x64-1_85.lib;boost_json-vc143-mt-x64-1_85.lib;libcurl.lib;minizip.lib;ws2_32.lib;wldap32.lib;Crypt32.lib;lz4.lib;Normaliz.lib;archive.lib;tesseract54.lib;openjp2.lib;gif.lib;leptonica-1.84.1.lib;libpng16.lib;libwebp.lib;libsharpyuv.lib;libcrypto.lib;libssl.lib;zlib.lib;bz2.lib;lzma.lib;zstd.lib;argon2.lib</AdditionalDependencies>
+      <AdditionalDependencies>opencv_core4.lib;opencv_imgcodecs4.lib;opencv_imgproc4.lib;opencv_highgui4.lib;opencv_videoio4.lib;opencv_features2d4.lib;opencv_calib3d4.lib;opencv_objdetect4.lib;opencv_dnn4.lib;boost_system-vc143-mt-x64-1_85.lib;boost_thread-vc143-mt-x64-1_85.lib;boost_chrono-vc143-mt-x64-1_85.lib;boost_filesystem-vc143-mt-x64-1_85.lib;boost_json-vc143-mt-x64-1_85.lib;libcurl.lib;minizip.lib;ws2_32.lib;wldap32.lib;Crypt32.lib;lz4.lib;Normaliz.lib;archive.lib;tesseract54.lib;openjp2.lib;gif.lib;leptonica-1.84.1.lib;libpng16.lib;libwebp.lib;libsharpyuv.lib;zlib.lib;bz2.lib;lzma.lib;zstd.lib;argon2.lib;libssl.lib;libcrypto.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Test1|x64'">
@@ -197,7 +198,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(VCPKG)\installed\x64-windows-static\lib;$(WXWIN)\lib\vc_x64_lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>opencv_core4.lib;opencv_imgcodecs4.lib;opencv_imgproc4.lib;opencv_highgui4.lib;opencv_videoio4.lib;opencv_features2d4.lib;opencv_calib3d4.lib;opencv_objdetect4.lib;opencv_dnn4.lib;boost_system-vc143-mt-x64-1_85.lib;boost_thread-vc143-mt-x64-1_85.lib;boost_chrono-vc143-mt-x64-1_85.lib;boost_filesystem-vc143-mt-x64-1_85.lib;boost_json-vc143-mt-x64-1_85.lib;libcurl.lib;minizip.lib;ws2_32.lib;wldap32.lib;Crypt32.lib;lz4.lib;Normaliz.lib;archive.lib;tesseract54.lib;openjp2.lib;gif.lib;leptonica-1.84.1.lib;libpng16.lib;libwebp.lib;libsharpyuv.lib;libcrypto.lib;libssl.lib;zlib.lib;bz2.lib;lzma.lib;zstd.lib;argon2.lib</AdditionalDependencies>
+      <AdditionalDependencies>opencv_core4.lib;opencv_imgcodecs4.lib;opencv_imgproc4.lib;opencv_highgui4.lib;opencv_videoio4.lib;opencv_features2d4.lib;opencv_calib3d4.lib;opencv_objdetect4.lib;opencv_dnn4.lib;boost_system-vc143-mt-x64-1_85.lib;boost_thread-vc143-mt-x64-1_85.lib;boost_chrono-vc143-mt-x64-1_85.lib;boost_filesystem-vc143-mt-x64-1_85.lib;boost_json-vc143-mt-x64-1_85.lib;libcurl.lib;minizip.lib;ws2_32.lib;wldap32.lib;Crypt32.lib;lz4.lib;Normaliz.lib;archive.lib;tesseract54.lib;openjp2.lib;gif.lib;leptonica-1.84.1.lib;libpng16.lib;libwebp.lib;libsharpyuv.lib;zlib.lib;bz2.lib;lzma.lib;zstd.lib;argon2.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -205,6 +206,7 @@
     <ClCompile Include="core\data_manager\dataManager.cpp" />
     <ClCompile Include="core\script_manager\scriptManager.cpp" />
     <ClCompile Include="core\script_manager\scriptPatterns.cpp" />
+    <ClCompile Include="debug\DebugWindow.cpp" />
     <ClCompile Include="gui\custom_elements\Button.cpp" />
     <ClCompile Include="gui\custom_elements\charBox.cpp" />
     <ClCompile Include="gui\custom_elements\sectionButton.cpp" />
@@ -225,6 +227,7 @@
     <ClInclude Include="core\data_manager\dataManager.hpp" />
     <ClInclude Include="core\script_manager\scriptManager.hpp" />
     <ClInclude Include="core\script_manager\scriptPatterns.h" />
+    <ClInclude Include="debug\DebugWindow.hpp" />
     <ClInclude Include="enum\type_of_pick.h" />
     <ClInclude Include="gui\custom_elements\Button.hpp" />
     <ClInclude Include="gui\custom_elements\charBox.hpp" />
@@ -238,10 +241,176 @@
     <ClInclude Include="gui\panels\mainPanel.hpp" />
     <ClInclude Include="gui\panels\playerCards\player2.hpp" />
     <ClInclude Include="gui\panels\playerCards\player.hpp" />
+    <ClInclude Include="gui\resources\headers\albedo.h" />
+    <ClInclude Include="gui\resources\headers\alhaitam.h" />
+    <ClInclude Include="gui\resources\headers\aloy.h" />
+    <ClInclude Include="gui\resources\headers\alre.h" />
+    <ClInclude Include="gui\resources\headers\amber.h" />
+    <ClInclude Include="gui\resources\headers\ayaka.h" />
+    <ClInclude Include="gui\resources\headers\ayato.h" />
     <ClInclude Include="gui\resources\headers\background.h" />
+    <ClInclude Include="gui\resources\headers\baizhu.h" />
+    <ClInclude Include="gui\resources\headers\barbara.h" />
+    <ClInclude Include="gui\resources\headers\beidou.h" />
+    <ClInclude Include="gui\resources\headers\bennet.h" />
+    <ClInclude Include="gui\resources\headers\candace.h" />
+    <ClInclude Include="gui\resources\headers\charlotte.h" />
+    <ClInclude Include="gui\resources\headers\chongun.h" />
+    <ClInclude Include="gui\resources\headers\clorinde.h" />
+    <ClInclude Include="gui\resources\headers\collei.h" />
+    <ClInclude Include="gui\resources\headers\cyno.h" />
+    <ClInclude Include="gui\resources\headers\dehya.h" />
+    <ClInclude Include="gui\resources\headers\diluc.h" />
+    <ClInclude Include="gui\resources\headers\diona.h" />
+    <ClInclude Include="gui\resources\headers\dori.h" />
+    <ClInclude Include="gui\resources\headers\eula.h" />
+    <ClInclude Include="gui\resources\headers\faruzan.h" />
+    <ClInclude Include="gui\resources\headers\fischl.h" />
+    <ClInclude Include="gui\resources\headers\freminet.h" />
+    <ClInclude Include="gui\resources\headers\furina.h" />
+    <ClInclude Include="gui\resources\headers\gaming.h" />
+    <ClInclude Include="gui\resources\headers\ganuy.h" />
+    <ClInclude Include="gui\resources\headers\gorou.h" />
+    <ClInclude Include="gui\resources\headers\heizo.h" />
+    <ClInclude Include="gui\resources\headers\hutao.h" />
+    <ClInclude Include="gui\resources\headers\itto.h" />
+    <ClInclude Include="gui\resources\headers\jean.h" />
+    <ClInclude Include="gui\resources\headers\kachina.h" />
+    <ClInclude Include="gui\resources\headers\kaeya.h" />
+    <ClInclude Include="gui\resources\headers\kaveh.h" />
+    <ClInclude Include="gui\resources\headers\kazuha.h" />
+    <ClInclude Include="gui\resources\headers\keqing.h" />
+    <ClInclude Include="gui\resources\headers\kinich.h" />
+    <ClInclude Include="gui\resources\headers\kirara.h" />
+    <ClInclude Include="gui\resources\headers\klee.h" />
+    <ClInclude Include="gui\resources\headers\kokomi.h" />
+    <ClInclude Include="gui\resources\headers\kuki.h" />
+    <ClInclude Include="gui\resources\headers\layla.h" />
+    <ClInclude Include="gui\resources\headers\lisa.h" />
+    <ClInclude Include="gui\resources\headers\lynette.h" />
+    <ClInclude Include="gui\resources\headers\lyney.h" />
+    <ClInclude Include="gui\resources\headers\mika.h" />
     <ClInclude Include="gui\resources\headers\miko.h" />
+    <ClInclude Include="gui\resources\headers\mona.h" />
+    <ClInclude Include="gui\resources\headers\mualani.h" />
+    <ClInclude Include="gui\resources\headers\nahida.h" />
+    <ClInclude Include="gui\resources\headers\navia.h" />
+    <ClInclude Include="gui\resources\headers\neuvillette.h" />
+    <ClInclude Include="gui\resources\headers\nilou.h" />
+    <ClInclude Include="gui\resources\headers\ningguang.h" />
+    <ClInclude Include="gui\resources\headers\noelle.h" />
     <ClInclude Include="gui\resources\headers\qiqi.h" />
+    <ClInclude Include="gui\resources\headers\raiden.h" />
+    <ClInclude Include="gui\resources\headers\razor.h" />
+    <ClInclude Include="gui\resources\headers\rosaria.h" />
+    <ClInclude Include="gui\resources\headers\sara.h" />
+    <ClInclude Include="gui\resources\headers\sayu.h" />
+    <ClInclude Include="gui\resources\headers\shenhe.h" />
     <ClInclude Include="gui\resources\headers\star.h" />
+    <ClInclude Include="gui\resources\headers\sucrose.h" />
+    <ClInclude Include="gui\resources\headers\tartaglia.h" />
+    <ClInclude Include="gui\resources\headers\thoma.h" />
+    <ClInclude Include="gui\resources\headers\tighnari.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Albedo.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Alhatham.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Aloy.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Ambor.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Arlecchino.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Ayaka.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Ayato.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Baizhuer.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Barbara.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Beidou.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Bennett.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Candace.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Charlotte.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Chasca.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Chevreuse.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Chiori.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Chongyun.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Clorinde.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Collei.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Cyno.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Dehya.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Diluc.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Diona.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Dori.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Emilie.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Eula.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Faruzan.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Feiyan.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Fischl.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Freminet.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Furina.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Gaming.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Ganyu.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Gorou.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Heizo.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Hutao.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Itto.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Kachina.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Kaeya.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Kaveh.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Kazuha.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Keqing.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Kinich.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Klee.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Kokomi.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Layla.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Linette.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Liney.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Lisa.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Liuyun.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Mika.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Momoka.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Mona.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Mualani.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Nahida.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Navia.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Neuvillette.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Nilou.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Ningguang.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Noel.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Olorun.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_PlayerBoy.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_PlayerGirl.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Qin.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Qiqi.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Razor.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Rosaria.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Sara.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Sayu.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Sethos.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Shenhe.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Shinobu.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Shougun.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Sigewinne.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Sucrose.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Tartaglia.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Tighnari.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Tohma.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Venti.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Wanderer.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Wriothesley.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Xiangling.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Xiao.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Xilonen.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Xingqiu.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Xinyan.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Yae.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Yaoyao.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Yelan.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Yoimiya.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Yunjin.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Zhongli.h" />
+    <ClInclude Include="gui\resources\headers\venti.h" />
+    <ClInclude Include="gui\resources\headers\wanderer.h" />
+    <ClInclude Include="gui\resources\headers\wriotheslay.h" />
+    <ClInclude Include="gui\resources\headers\xiangling.h" />
+    <ClInclude Include="gui\resources\headers\xianyn.h" />
+    <ClInclude Include="gui\resources\headers\xiao.h" />
+    <ClInclude Include="gui\resources\headers\xilonen.h" />
+    <ClInclude Include="gui\resources\headers\xingqui.h" />
     <ClInclude Include="gui\resources\headers\yanfei.h" />
     <ClInclude Include="gui\resources\headers\yaoyao.h" />
     <ClInclude Include="gui\resources\headers\yelan.h" />

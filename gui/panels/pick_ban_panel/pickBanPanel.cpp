@@ -286,6 +286,7 @@ void PickBanPanel::OnScrollTimer(wxTimerEvent& event)
 
     m_scrollOffset += step;
     Refresh();
+    event.Skip();
 }
 
 void PickBanPanel::OnKeyDown(wxKeyEvent& event)

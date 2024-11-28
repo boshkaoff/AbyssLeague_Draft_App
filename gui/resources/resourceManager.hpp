@@ -24,7 +24,7 @@ public:
 
     static wxBitmap GetBackground();
     static wxBitmap GetStar();
-    static wxBitmap GetIcon(ICONS icon);
+    static wxBitmap GetIcon(const std::string& name);
     static wxBitmap GetCharacterImage(const std::string& name);
     static wxBitmap GetCharacterImageICO(const std::string& name);
 
@@ -36,12 +36,12 @@ private:
     static void LoadAllCharSplashArts();
     static void LoadAllCharacterIcons();
 
-    static std::map<ICONS, wxBitmap> element_images;
+    static std::map<std::string, wxBitmap> element_images;
     static std::map<std::string, wxBitmap> character_images;
     static std::map<std::string, wxBitmap> character_images_ico;
     static void LoadCharacterImage(const std::string& name, const unsigned char* data, size_t size);
     
-    static void LoadElementImage(ICONS name, const unsigned char* data, size_t size);
+    static void LoadElementImage(const std::string& name, const unsigned char* data, size_t size);
 
     static void LoadCharacterImageICO(const std::string& name, const unsigned char* data, size_t size);
 };

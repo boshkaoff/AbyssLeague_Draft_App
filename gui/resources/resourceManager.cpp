@@ -90,6 +90,13 @@
 #include "headers/yunjin.h"
 #include "headers/zhongli.h"
 
+#include "headers/emilie.h"
+#include "headers/chevreuse.h"
+#include "headers/xinyan.h"
+#include "headers/sethos.h"
+#include "headers/chiori.h"
+#include "headers/ororon.h"
+#include "headers/chasca.h"
 
 // icons
 #include "headers/UI_AvatarIcon_Albedo.h"
@@ -200,7 +207,7 @@ wxBitmap ResourceManager::background;
 wxBitmap ResourceManager::star_back;
 std::map<std::string, wxBitmap> ResourceManager::character_images;
 std::map<std::string, wxBitmap> ResourceManager::character_images_ico;
-std::map<ICONS, wxBitmap> ResourceManager::element_images;
+std::map<std::string, wxBitmap> ResourceManager::element_images;
 
 void ResourceManager::Initialize() {
     std::cout << "Started Initializing Images\n";
@@ -214,13 +221,13 @@ void ResourceManager::Initialize() {
         wxLogError("Failed to load 'background' image.");
     }
 
-    LoadElementImage(ICONS::PYRO, Element_Pyro_png, sizeof(Element_Pyro_png));
-    LoadElementImage(ICONS::CRYO, Element_Cryo_png, sizeof(Element_Cryo_png));
-    LoadElementImage(ICONS::ELECTRO, Element_Electro_png, sizeof(Element_Electro_png));
-    LoadElementImage(ICONS::HYDRO, Element_Hydro_png, sizeof(Element_Hydro_png));
-    LoadElementImage(ICONS::GEO, Element_Geo_png, sizeof(Element_Geo_png));
-    LoadElementImage(ICONS::ANEMO, Element_Anemo_png, sizeof(Element_Anemo_png));
-    LoadElementImage(ICONS::DENDRO, Element_Dendro_png, sizeof(Element_Dendro_png));
+    LoadElementImage("Pyro", Element_Pyro_png, sizeof(Element_Pyro_png));
+    LoadElementImage("Cryo", Element_Cryo_png, sizeof(Element_Cryo_png));
+    LoadElementImage("Electro", Element_Electro_png, sizeof(Element_Electro_png));
+    LoadElementImage("Hydro", Element_Hydro_png, sizeof(Element_Hydro_png));
+    LoadElementImage("Geo", Element_Geo_png, sizeof(Element_Geo_png));
+    LoadElementImage("Anemo", Element_Anemo_png, sizeof(Element_Anemo_png));
+    LoadElementImage("Dendro", Element_Dendro_png, sizeof(Element_Dendro_png));
 
     LoadAllCharSplashArts();
     LoadAllCharacterIcons();
@@ -238,13 +245,13 @@ wxBitmap ResourceManager::GetStar()
     return star_back;
 }
 
-wxBitmap ResourceManager::GetIcon(ICONS icon)
+wxBitmap ResourceManager::GetIcon(const std::string& name)
 {
-    auto it = element_images.find(icon);
+    auto it = element_images.find(name);
     if (it != element_images.end()) {
         return it->second;
     }
-    wxLogError("Character image not found: %s", icon);
+    wxLogError("Character image not found: %s", name);
     return wxBitmap();
 }
 
@@ -344,6 +351,14 @@ void ResourceManager::LoadAllCharSplashArts()
     LoadCharacterImage("Yun Jin", yunjin_png, sizeof(yunjin_png));
     LoadCharacterImage("Zhongli", zhongli_png, sizeof(zhongli_png));
 
+    LoadCharacterImage("Emilie", emilie_png, sizeof(emilie_png));
+    LoadCharacterImage("Chevreuse", chevreuse_png, sizeof(chevreuse_png));
+    LoadCharacterImage("Xinyan", xinyan_png, sizeof(xinyan_png));
+    LoadCharacterImage("Sethos", sethos_png, sizeof(sethos_png));
+    LoadCharacterImage("Chiori", chiori_png, sizeof(chiori_png));
+    LoadCharacterImage("Ororon", ororon_png, sizeof(ororon_png));
+    LoadCharacterImage("Chasca", chasca_png, sizeof(chasca_png));
+
 }
 
 void ResourceManager::LoadCharacterImage(const std::string& name, const unsigned char* data, size_t size) {
@@ -356,7 +371,7 @@ void ResourceManager::LoadCharacterImage(const std::string& name, const unsigned
     }
 }
 
-void ResourceManager::LoadElementImage(ICONS name, const unsigned char* data, size_t size)
+void ResourceManager::LoadElementImage(const std::string& name, const unsigned char* data, size_t size)
 {
     wxBitmap bitmap = wxBitmap::NewFromPNGData(data, size);
     if (bitmap.IsOk()) {

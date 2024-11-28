@@ -68,13 +68,13 @@ void MainPanel::InitUI()
         enemy_box_ban_vector[i]->IsBan();
     }
 
-    wxBitmap pyroIcon = ResourceManager::GetIcon(       ICONS::PYRO);    
-    wxBitmap cryoIcon = ResourceManager::GetIcon(       ICONS::CRYO);   
-    wxBitmap electroIcon = ResourceManager::GetIcon(    ICONS::ELECTRO); 
-    wxBitmap hydroIcon = ResourceManager::GetIcon(      ICONS::HYDRO);   
-    wxBitmap geoIcon = ResourceManager::GetIcon(        ICONS::GEO);      
-    wxBitmap anemoIcon = ResourceManager::GetIcon(      ICONS::ANEMO);  
-    wxBitmap dendroIcon = ResourceManager::GetIcon(     ICONS::DENDRO); 
+    wxBitmap pyroIcon = ResourceManager::GetIcon(       "Pyro");
+    wxBitmap cryoIcon = ResourceManager::GetIcon(       "Cryo");
+    wxBitmap electroIcon = ResourceManager::GetIcon(    "Electro");
+    wxBitmap hydroIcon = ResourceManager::GetIcon(      "Hydro");
+    wxBitmap geoIcon = ResourceManager::GetIcon(        "Geo");
+    wxBitmap anemoIcon = ResourceManager::GetIcon(      "Anemo");
+    wxBitmap dendroIcon = ResourceManager::GetIcon(     "Dendro");
 
     active_group = -2;
     wxSize section_size = wxSize(40, 40);
@@ -225,7 +225,7 @@ void MainPanel::OnConfirmAction(wxCommandEvent& event)
 
     if (type_of_pick == TypeOfPick::Ban) {
         auto& targetVector = isSecondPick ? enemy_box_ban_vector : player_box_ban_vector;
-        int player_num = isSecondPick ? 2 : 1;
+        int player_num = isSecondPick ? 1 : 2;
         if (uiQueueIndex < targetVector.size()) {  // Проверка выхода за границы
             targetVector[uiQueueIndex]->SetState(PickBoxState::Active);
             targetVector[uiQueueIndex]->SetCharacterBitmap(char_name);
@@ -269,7 +269,7 @@ void MainPanel::EnemyPickAccept(wxCommandEvent& event)
 
     if (type_of_pick == TypeOfPick::Ban) {
         auto& targetVector = isSecondPick ? player_box_ban_vector : enemy_box_ban_vector;
-        int player_num = isSecondPick ? 1 : 2;
+        int player_num = isSecondPick ? 2 : 1;
         if (uiQueueIndex < targetVector.size()) {  // Проверка выхода за границы
             targetVector[uiQueueIndex]->SetState(PickBoxState::Active);
             targetVector[uiQueueIndex]->SetCharacterBitmap(char_name);

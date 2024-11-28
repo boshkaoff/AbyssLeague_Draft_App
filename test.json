@@ -1,0 +1,1229 @@
+{
+    "characters": {
+        "first_player": [
+            {
+                "constellations": 0,
+                "element": "Geo",
+                "id": 10000038,
+                "level": 90,
+                "name": "Albedo",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Hydro",
+                "id": 10000033,
+                "level": 90,
+                "name": "Tartaglia",
+                "rarity": 5
+            },
+            {
+                "constellations": 4,
+                "element": "Electro",
+                "id": 10000042,
+                "level": 90,
+                "name": "Keqing",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Cryo",
+                "id": 10000002,
+                "level": 90,
+                "name": "Kamisato Ayaka",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Anemo",
+                "id": 10000026,
+                "level": 90,
+                "name": "Xiao",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Geo",
+                "id": 10000030,
+                "level": 90,
+                "name": "Zhongli",
+                "rarity": 5
+            },
+            {
+                "constellations": 1,
+                "element": "Pyro",
+                "id": 10000046,
+                "level": 90,
+                "name": "Hu Tao",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Anemo",
+                "id": 10000047,
+                "level": 90,
+                "name": "Kaedehara Kazuha",
+                "rarity": 5
+            },
+            {
+                "constellations": 3,
+                "element": "Electro",
+                "id": 10000052,
+                "level": 90,
+                "name": "Raiden Shogun",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Hydro",
+                "id": 10000054,
+                "level": 90,
+                "name": "Sangonomiya Kokomi",
+                "rarity": 5
+            },
+            {
+                "constellations": 2,
+                "element": "Geo",
+                "id": 10000057,
+                "level": 90,
+                "name": "Arataki Itto",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Electro",
+                "id": 10000058,
+                "level": 90,
+                "name": "Yae Miko",
+                "rarity": 5
+            },
+            {
+                "constellations": 1,
+                "element": "Dendro",
+                "id": 10000069,
+                "level": 90,
+                "name": "Tighnari",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Electro",
+                "id": 10000071,
+                "level": 90,
+                "name": "Cyno",
+                "rarity": 5
+            },
+            {
+                "constellations": 1,
+                "element": "Dendro",
+                "id": 10000073,
+                "level": 90,
+                "name": "Nahida",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Anemo",
+                "id": 10000075,
+                "level": 90,
+                "name": "Wanderer",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Dendro",
+                "id": 10000078,
+                "level": 90,
+                "name": "Alhaitham",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Dendro",
+                "id": 10000082,
+                "level": 90,
+                "name": "Baizhu",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Pyro",
+                "id": 10000084,
+                "level": 90,
+                "name": "Lyney",
+                "rarity": 5
+            },
+            {
+                "constellations": 1,
+                "element": "Cryo",
+                "id": 10000086,
+                "level": 90,
+                "name": "Wriothesley",
+                "rarity": 5
+            },
+            {
+                "constellations": 1,
+                "element": "Hydro",
+                "id": 10000089,
+                "level": 90,
+                "name": "Furina",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Pyro",
+                "id": 10000096,
+                "level": 90,
+                "name": "Arlecchino",
+                "rarity": 5
+            },
+            {
+                "constellations": 6,
+                "element": "Pyro",
+                "id": 10000023,
+                "level": 90,
+                "name": "Xiangling",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Pyro",
+                "id": 10000032,
+                "level": 90,
+                "name": "Bennett",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Electro",
+                "id": 10000056,
+                "level": 90,
+                "name": "Kujou Sara",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Electro",
+                "id": 10000031,
+                "level": 90,
+                "name": "Fischl",
+                "rarity": 4
+            },
+            {
+                "constellations": 0,
+                "element": "Hydro",
+                "id": 10000066,
+                "level": 90,
+                "name": "Kamisato Ayato",
+                "rarity": 5
+            },
+            {
+                "constellations": 6,
+                "element": "Electro",
+                "id": 10000065,
+                "level": 90,
+                "name": "Kuki Shinobu",
+                "rarity": 4
+            },
+            {
+                "constellations": 0,
+                "element": "Anemo",
+                "id": 10000093,
+                "level": 90,
+                "name": "Xianyun",
+                "rarity": 5
+            },
+            {
+                "constellations": 6,
+                "element": "Pyro",
+                "id": 10000090,
+                "level": 90,
+                "name": "Chevreuse",
+                "rarity": 4
+            },
+            {
+                "constellations": 0,
+                "element": "Electro",
+                "id": 10000098,
+                "level": 90,
+                "name": "Clorinde",
+                "rarity": 5
+            },
+            {
+                "constellations": 6,
+                "element": "Anemo",
+                "id": 10000076,
+                "level": 90,
+                "name": "Faruzan",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Pyro",
+                "id": 10000092,
+                "level": 90,
+                "name": "Gaming",
+                "rarity": 4
+            },
+            {
+                "constellations": 0,
+                "element": "Anemo",
+                "id": 10000022,
+                "level": 81,
+                "name": "Venti",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Anemo",
+                "id": 10000003,
+                "level": 80,
+                "name": "Jean",
+                "rarity": 5
+            },
+            {
+                "constellations": 3,
+                "element": "Cryo",
+                "id": 10000035,
+                "level": 80,
+                "name": "Qiqi",
+                "rarity": 5
+            },
+            {
+                "constellations": 1,
+                "element": "Hydro",
+                "id": 10000041,
+                "level": 80,
+                "name": "Mona",
+                "rarity": 5
+            },
+            {
+                "constellations": 6,
+                "element": "Hydro",
+                "id": 10000014,
+                "level": 80,
+                "name": "Barbara",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Hydro",
+                "id": 10000025,
+                "level": 80,
+                "name": "Xingqiu",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Cryo",
+                "id": 10000039,
+                "level": 80,
+                "name": "Diona",
+                "rarity": 4
+            },
+            {
+                "constellations": 5,
+                "element": "Anemo",
+                "id": 10000043,
+                "level": 80,
+                "name": "Sucrose",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Geo",
+                "id": 10000055,
+                "level": 80,
+                "name": "Gorou",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Anemo",
+                "id": 10000059,
+                "level": 80,
+                "name": "Shikanoin Heizou",
+                "rarity": 4
+            },
+            {
+                "constellations": 1,
+                "element": "Dendro",
+                "id": 10000077,
+                "level": 80,
+                "name": "Yaoyao",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Anemo",
+                "id": 10000083,
+                "level": 80,
+                "name": "Lynette",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Pyro",
+                "id": 10000048,
+                "level": 80,
+                "name": "Yanfei",
+                "rarity": 4
+            },
+            {
+                "constellations": 0,
+                "element": "Pyro",
+                "id": 10000079,
+                "level": 80,
+                "name": "Dehya",
+                "rarity": 5
+            },
+            {
+                "constellations": 4,
+                "element": "Dendro",
+                "id": 10000061,
+                "level": 80,
+                "name": "Kirara",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Geo",
+                "id": 10000064,
+                "level": 80,
+                "name": "Yun Jin",
+                "rarity": 4
+            },
+            {
+                "constellations": 4,
+                "element": "Cryo",
+                "id": 10000088,
+                "level": 80,
+                "name": "Charlotte",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Dendro",
+                "id": 10000007,
+                "level": 80,
+                "name": "Traveler",
+                "rarity": 5
+            },
+            {
+                "constellations": 6,
+                "element": "Electro",
+                "id": 10000020,
+                "level": 70,
+                "name": "Razor",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Cryo",
+                "id": 10000045,
+                "level": 70,
+                "name": "Rosaria",
+                "rarity": 4
+            },
+            {
+                "constellations": 1,
+                "element": "Cryo",
+                "id": 10000015,
+                "level": 70,
+                "name": "Kaeya",
+                "rarity": 4
+            },
+            {
+                "constellations": 4,
+                "element": "Pyro",
+                "id": 10000016,
+                "level": 60,
+                "name": "Diluc",
+                "rarity": 5
+            },
+            {
+                "constellations": 6,
+                "element": "Pyro",
+                "id": 10000050,
+                "level": 60,
+                "name": "Thoma",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Geo",
+                "id": 10000027,
+                "level": 50,
+                "name": "Ningguang",
+                "rarity": 4
+            },
+            {
+                "constellations": 0,
+                "element": "Cryo",
+                "id": 10000062,
+                "level": 50,
+                "name": "Aloy",
+                "rarity": 5
+            },
+            {
+                "constellations": 6,
+                "element": "Electro",
+                "id": 10000024,
+                "level": 50,
+                "name": "Beidou",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Geo",
+                "id": 10000034,
+                "level": 50,
+                "name": "Noelle",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Cryo",
+                "id": 10000036,
+                "level": 50,
+                "name": "Chongyun",
+                "rarity": 4
+            },
+            {
+                "constellations": 0,
+                "element": "Pyro",
+                "id": 10000021,
+                "level": 40,
+                "name": "Amber",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Electro",
+                "id": 10000068,
+                "level": 40,
+                "name": "Dori",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Hydro",
+                "id": 10000072,
+                "level": 40,
+                "name": "Candace",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Dendro",
+                "id": 10000067,
+                "level": 40,
+                "name": "Collei",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Anemo",
+                "id": 10000053,
+                "level": 40,
+                "name": "Sayu",
+                "rarity": 4
+            },
+            {
+                "constellations": 0,
+                "element": "Geo",
+                "id": 10000100,
+                "level": 40,
+                "name": "Kachina",
+                "rarity": 4
+            },
+            {
+                "constellations": 0,
+                "element": "Dendro",
+                "id": 10000081,
+                "level": 20,
+                "name": "Kaveh",
+                "rarity": 4
+            },
+            {
+                "constellations": 2,
+                "element": "Electro",
+                "id": 10000006,
+                "level": 20,
+                "name": "Lisa",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Pyro",
+                "id": 10000044,
+                "level": 20,
+                "name": "Xinyan",
+                "rarity": 4
+            },
+            {
+                "constellations": 2,
+                "element": "Cryo",
+                "id": 10000074,
+                "level": 20,
+                "name": "Layla",
+                "rarity": 4
+            },
+            {
+                "constellations": 3,
+                "element": "Cryo",
+                "id": 10000085,
+                "level": 20,
+                "name": "Freminet",
+                "rarity": 4
+            },
+            {
+                "constellations": 0,
+                "element": "Electro",
+                "id": 10000097,
+                "level": 20,
+                "name": "Sethos",
+                "rarity": 4
+            }
+        ],
+        "second_player": [
+            {
+                "constellations": 1,
+                "element": "Cryo",
+                "id": 0,
+                "level": 90,
+                "name": "Kamisato Ayaka",
+                "rarity": 5
+            },
+            {
+                "constellations": 6,
+                "element": "Pyro",
+                "id": 0,
+                "level": 90,
+                "name": "Diluc",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Hydro",
+                "id": 0,
+                "level": 90,
+                "name": "Tartaglia",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Geo",
+                "id": 0,
+                "level": 90,
+                "name": "Albedo",
+                "rarity": 5
+            },
+            {
+                "constellations": 1,
+                "element": "Pyro",
+                "id": 0,
+                "level": 90,
+                "name": "Hu Tao",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Anemo",
+                "id": 0,
+                "level": 90,
+                "name": "Kaedehara Kazuha",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Pyro",
+                "id": 0,
+                "level": 90,
+                "name": "Yoimiya",
+                "rarity": 5
+            },
+            {
+                "constellations": 1,
+                "element": "Electro",
+                "id": 0,
+                "level": 90,
+                "name": "Raiden Shogun",
+                "rarity": 5
+            },
+            {
+                "constellations": 1,
+                "element": "Hydro",
+                "id": 0,
+                "level": 90,
+                "name": "Sangonomiya Kokomi",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Geo",
+                "id": 0,
+                "level": 90,
+                "name": "Arataki Itto",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Electro",
+                "id": 0,
+                "level": 90,
+                "name": "Yae Miko",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Hydro",
+                "id": 0,
+                "level": 90,
+                "name": "Yelan",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Hydro",
+                "id": 0,
+                "level": 90,
+                "name": "Kamisato Ayato",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Dendro",
+                "id": 0,
+                "level": 90,
+                "name": "Tighnari",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Electro",
+                "id": 0,
+                "level": 90,
+                "name": "Cyno",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Dendro",
+                "id": 0,
+                "level": 90,
+                "name": "Nahida",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Anemo",
+                "id": 0,
+                "level": 90,
+                "name": "Wanderer",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Dendro",
+                "id": 0,
+                "level": 90,
+                "name": "Alhaitham",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Dendro",
+                "id": 0,
+                "level": 90,
+                "name": "Baizhu",
+                "rarity": 5
+            },
+            {
+                "constellations": 1,
+                "element": "Cryo",
+                "id": 0,
+                "level": 90,
+                "name": "Wriothesley",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Hydro",
+                "id": 0,
+                "level": 90,
+                "name": "Neuvillette",
+                "rarity": 5
+            },
+            {
+                "constellations": 1,
+                "element": "Hydro",
+                "id": 0,
+                "level": 90,
+                "name": "Furina",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Pyro",
+                "id": 0,
+                "level": 90,
+                "name": "Arlecchino",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Electro",
+                "id": 0,
+                "level": 90,
+                "name": "Clorinde",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Dendro",
+                "id": 0,
+                "level": 90,
+                "name": "Emilia",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Dendro",
+                "id": 0,
+                "level": 90,
+                "name": "Kinich",
+                "rarity": 5
+            },
+            {
+                "constellations": 6,
+                "element": "Pyro",
+                "id": 0,
+                "level": 90,
+                "name": "Xiangling",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Hydro",
+                "id": 0,
+                "level": 90,
+                "name": "Xingqiu",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Electro",
+                "id": 0,
+                "level": 90,
+                "name": "Fischl",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Pyro",
+                "id": 0,
+                "level": 90,
+                "name": "Bennett",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Pyro",
+                "id": 0,
+                "level": 90,
+                "name": "Thoma",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Geo",
+                "id": 0,
+                "level": 90,
+                "name": "Yun Jin",
+                "rarity": 4
+            },
+            {
+                "constellations": 5,
+                "element": "Electro",
+                "id": 0,
+                "level": 90,
+                "name": "Kuki Shinobu",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Cryo",
+                "id": 0,
+                "level": 90,
+                "name": "Layla",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Pyro",
+                "id": 0,
+                "level": 90,
+                "name": "Chevreuse",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Electro",
+                "id": 0,
+                "level": 90,
+                "name": "Sethos",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Pyro",
+                "id": 0,
+                "level": 90,
+                "name": "Gaming",
+                "rarity": 4
+            },
+            {
+                "constellations": 0,
+                "element": "Electro",
+                "id": 0,
+                "level": 90,
+                "name": "Keqing",
+                "rarity": 5
+            },
+            {
+                "constellations": 6,
+                "element": "Electro",
+                "id": 0,
+                "level": 90,
+                "name": "Beidou",
+                "rarity": 4
+            },
+            {
+                "constellations": 0,
+                "element": "Geo",
+                "id": 0,
+                "level": 90,
+                "name": "Xilonen",
+                "rarity": 5
+            },
+            {
+                "constellations": 6,
+                "element": "Dendro",
+                "id": 0,
+                "level": 90,
+                "name": "Traveler",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Geo",
+                "id": 0,
+                "level": 80,
+                "name": "Zhongli",
+                "rarity": 5
+            },
+            {
+                "constellations": 1,
+                "element": "Cryo",
+                "id": 0,
+                "level": 80,
+                "name": "Eula",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Cryo",
+                "id": 0,
+                "level": 80,
+                "name": "Shenhe",
+                "rarity": 5
+            },
+            {
+                "constellations": 0,
+                "element": "Anemo",
+                "id": 0,
+                "level": 80,
+                "name": "Xianyun",
+                "rarity": 5
+            },
+            {
+                "constellations": 6,
+                "element": "Anemo",
+                "id": 0,
+                "level": 80,
+                "name": "Sucrose",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Cryo",
+                "id": 0,
+                "level": 80,
+                "name": "Rosaria",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Electro",
+                "id": 0,
+                "level": 80,
+                "name": "Kujou Sara",
+                "rarity": 4
+            },
+            {
+                "constellations": 3,
+                "element": "Anemo",
+                "id": 0,
+                "level": 80,
+                "name": "Shikanoin Heizou",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Electro",
+                "id": 0,
+                "level": 80,
+                "name": "Dori",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Anemo",
+                "id": 0,
+                "level": 80,
+                "name": "Faruzan",
+                "rarity": 4
+            },
+            {
+                "constellations": 1,
+                "element": "Cryo",
+                "id": 0,
+                "level": 80,
+                "name": "Mika",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Cryo",
+                "id": 0,
+                "level": 80,
+                "name": "Kaeya",
+                "rarity": 4
+            },
+            {
+                "constellations": 4,
+                "element": "Dendro",
+                "id": 0,
+                "level": 80,
+                "name": "Yaoyao",
+                "rarity": 4
+            },
+            {
+                "constellations": 4,
+                "element": "Anemo",
+                "id": 0,
+                "level": 80,
+                "name": "Jean",
+                "rarity": 5
+            },
+            {
+                "constellations": 3,
+                "element": "Hydro",
+                "id": 0,
+                "level": 70,
+                "name": "Mona",
+                "rarity": 5
+            },
+            {
+                "constellations": 6,
+                "element": "Geo",
+                "id": 0,
+                "level": 70,
+                "name": "Gorou",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Dendro",
+                "id": 0,
+                "level": 70,
+                "name": "Collei",
+                "rarity": 4
+            },
+            {
+                "constellations": 1,
+                "element": "Cryo",
+                "id": 0,
+                "level": 70,
+                "name": "Charlotte",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Electro",
+                "id": 0,
+                "level": 70,
+                "name": "Razor",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Anemo",
+                "id": 0,
+                "level": 60,
+                "name": "Sayu",
+                "rarity": 4
+            },
+            {
+                "constellations": 0,
+                "element": "Pyro",
+                "id": 0,
+                "level": 60,
+                "name": "Dehya",
+                "rarity": 5
+            },
+            {
+                "constellations": 6,
+                "element": "Cryo",
+                "id": 0,
+                "level": 60,
+                "name": "Diona",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Cryo",
+                "id": 0,
+                "level": 60,
+                "name": "Chongyun",
+                "rarity": 4
+            },
+            {
+                "constellations": 1,
+                "element": "Electro",
+                "id": 0,
+                "level": 60,
+                "name": "Lisa",
+                "rarity": 4
+            },
+            {
+                "constellations": 2,
+                "element": "Cryo",
+                "id": 0,
+                "level": 50,
+                "name": "Qiqi",
+                "rarity": 5
+            },
+            {
+                "constellations": 6,
+                "element": "Geo",
+                "id": 0,
+                "level": 50,
+                "name": "Noelle",
+                "rarity": 4
+            },
+            {
+                "constellations": 0,
+                "element": "Geo",
+                "id": 0,
+                "level": 50,
+                "name": "Kachina",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Hydro",
+                "id": 0,
+                "level": 50,
+                "name": "Barbara",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Pyro",
+                "id": 0,
+                "level": 50,
+                "name": "Yanfei",
+                "rarity": 4
+            },
+            {
+                "constellations": 6,
+                "element": "Geo",
+                "id": 0,
+                "level": 50,
+                "name": "Ningguang",
+                "rarity": 4
+            },
+            {
+                "constellations": 0,
+                "element": "Cryo",
+                "id": 0,
+                "level": 40,
+                "name": "Aloy",
+                "rarity": 5
+            },
+            {
+                "constellations": 5,
+                "element": "Hydro",
+                "id": 0,
+                "level": 20,
+                "name": "Candace",
+                "rarity": 4
+            },
+            {
+                "constellations": 2,
+                "element": "Dendro",
+                "id": 0,
+                "level": 20,
+                "name": "Kaveh",
+                "rarity": 4
+            },
+            {
+                "constellations": 3,
+                "element": "Anemo",
+                "id": 0,
+                "level": 20,
+                "name": "Lynette",
+                "rarity": 4
+            },
+            {
+                "constellations": 3,
+                "element": "Cryo",
+                "id": 0,
+                "level": 20,
+                "name": "Freminet",
+                "rarity": 4
+            },
+            {
+                "constellations": 4,
+                "element": "Pyro",
+                "id": 0,
+                "level": 20,
+                "name": "Amber",
+                "rarity": 4
+            },
+            {
+                "constellations": 5,
+                "element": "Pyro",
+                "id": 0,
+                "level": 20,
+                "name": "Xinyan",
+                "rarity": 4
+            },
+            {
+                "constellations": 0,
+                "element": "Dendro",
+                "id": 0,
+                "level": 20,
+                "name": "Kirara",
+                "rarity": 4
+            }
+        ]
+    },
+    "first_player": "bshka",
+    "jwt": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhYnlzc2xlYWd1ZSIsInN1YiI6IjVlNDc2ZWMxLTYzOGItNDM1Ny05MTg2LWM2MGY0Y2NlMDUxMiIsImV4cCI6MTczMjEzMDM4NSwiaWF0IjoxNzMyMDQzOTg1fQ.daZURI3yf3exreFYPeZvpNA1UFfSn1Ua8dyzYbhkb5w",
+    "match_id": "59de74c4-2363-418c-a87b-319e394d8d64",
+    "second_player": "divizor",
+    "state": "first_pick"
+}

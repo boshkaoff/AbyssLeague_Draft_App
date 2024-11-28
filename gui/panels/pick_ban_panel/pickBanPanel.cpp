@@ -96,9 +96,15 @@ void PickBanPanel::InitializeCharBoxes()
     // Создаём CharBox и добавляем их в кэш
     for (const auto& [name, data] : characterPool) {
         wxBitmap charImage = ResourceManager::GetCharacterImageICO(name);
-        CharBox box(charImage, wxPoint(xPos, yPos), wxSize(BOX_WIDTH, BOX_HEIGHT), -1, name);
+        wxBitmap elementIcon = ResourceManager::GetIcon(data.second);
+        CharBox box(charImage, elementIcon, wxPoint(xPos, yPos), wxSize(BOX_WIDTH, BOX_HEIGHT), -1, name);
         box.SetOwnerLabel(data.first);
         box.SetElement(data.second);
+
+        int numberOfConsts = DraftDataManager::getCharacterConstellations(1, name);
+        box.SetLeftConsts(numberOfConsts);
+        numberOfConsts = DraftDataManager::getCharacterConstellations(2, name);
+        box.SetRightConsts(numberOfConsts);
 
         m_cachedCharBoxes.push_back(box); // Добавляем в кэш
 
@@ -169,12 +175,15 @@ void PickBanPanel::OnPaint(wxPaintEvent& event)
     wxAutoBufferedPaintDC dc(this);
     dc.Clear();
 
-    wxGraphicsContext* gc = wxGraphicsContext::Create(dc);
-    if (!gc)
+    wxGraphicsRenderer* renderer = wxGraphicsRenderer::GetDirect2DRenderer();
+    if (!renderer)
     {
-        wxLogError("Failed to create wxGraphicsContext");
-        return;
+        // Если Direct2D недоступен, используем GDI+
+        renderer = wxGraphicsRenderer::GetGDIPlusRenderer();
     }
+    wxGraphicsContext* gc = renderer->CreateContext(dc);
+
+    gc->SetInterpolationQuality(wxINTERPOLATION_BEST);
 
     wxSize size = GetSize();
     double width = size.GetWidth();
@@ -265,7 +274,7 @@ void PickBanPanel::OnMouseWheel(wxMouseEvent& event)
 
     if (!m_scrollTimer.IsRunning())
     {
-        m_scrollTimer.Start(5); // 16 ms ~ 60 FPS
+        m_scrollTimer.Start(16); // 16 ms ~ 60 FPS
     }
 }
 

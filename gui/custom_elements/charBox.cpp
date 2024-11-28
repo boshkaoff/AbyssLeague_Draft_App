@@ -1,8 +1,8 @@
 ﻿#include "charBox.hpp"
 #include "../../core/data_manager/dataManager.hpp"
 
-CharBox::CharBox(const wxBitmap& characterImage, const wxPoint& position, const wxSize& size, int group_id, const std::string& charName)
-    : m_characterImage(characterImage), m_position(position), m_size(size), m_group_id(group_id), m_charName(charName)
+CharBox::CharBox(const wxBitmap& characterImage, const wxBitmap& elementIcon, const wxPoint& position, const wxSize& size, int group_id, const std::string& charName)
+    : m_characterImage(characterImage), m_elementIcon(elementIcon), m_position(position), m_size(size), m_group_id(group_id), m_charName(charName)
 {
     UpdateStatus();
 }
@@ -20,7 +20,7 @@ void CharBox::Render(wxGraphicsContext* gc)
     }
     else {
         backgroundColor = wxColour(48, 49, 71);
-        m_glowColor = wxColour(48, 49, 71);
+        m_glowColor = wxColour(147, 0, 255);
     }
 
     // Цвет для выбранного состояния
@@ -29,36 +29,82 @@ void CharBox::Render(wxGraphicsContext* gc)
     }
 
     gc->SetBrush(wxBrush(backgroundColor));
-    gc->SetPen(wxPen(wxColour(16, 18, 22),3));
+    gc->SetPen(wxPen(wxColour(16, 18, 22),2));
     gc->DrawRoundedRectangle(m_position.x, m_position.y, m_size.x, m_size.y, 10);
-
-    wxGraphicsPath path = gc->CreatePath();
-    path.AddRoundedRectangle(m_position.x, m_position.y, m_size.x, m_size.y, 10);
-    gc->FillPath(path);
-
-
 
     if (m_characterImage.IsOk())
     {
-        wxPoint charImagePos(m_position.x + (m_size.x - m_size.x) / 2, m_position.y + (m_size.y - m_size.y) / 2);
-        wxImage characterImage = m_characterImage.ConvertToImage();
-        wxImage resizedImage = characterImage.Rescale(128, 128, wxIMAGE_QUALITY_HIGH);
-        wxBitmap resizedBitmap(resizedImage);
-        gc->DrawBitmap(resizedBitmap, charImagePos.x + 7.5, charImagePos.y, m_size.y, m_size.y);
+        if (!m_imageResized)
+        {
+            wxImage characterImage = m_characterImage.ConvertToImage();
+            wxImage resizedImage = characterImage.Rescale(128, 128, wxIMAGE_QUALITY_HIGH);
+            m_resizedCharacterImage = wxBitmap(resizedImage);
+            m_imageResized = true;
+        }
+        wxPoint charImagePos(m_position.x + 7.5, m_position.y);
+        gc->DrawBitmap(m_resizedCharacterImage, charImagePos.x, charImagePos.y, m_size.y, m_size.y);
     }
 
-    gc->SetFont(wxFont(10, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL), *wxWHITE);
-    if (m_ownerLabel_one && m_ownerLabel_two) {
-        //gc->DrawText("Both Players", m_position.x + 10, m_position.y + 30);
-    }
-    else if (m_ownerLabel_one) {
-        //gc->DrawText("Player 1", m_position.x + 10, m_position.y + 30);
-    }
-    else if (m_ownerLabel_two) {
-      //  gc->DrawText("Player 2", m_position.x + 10, m_position.y + 30);
+    if (m_elementIcon.IsOk())
+    {
+        if (!m_iconResized)
+        {
+            wxImage elementIcon = m_elementIcon.ConvertToImage();
+            wxImage resizedIcon = elementIcon.Rescale(32, 32, wxIMAGE_QUALITY_HIGH);
+            m_resizedElementIcon = wxBitmap(resizedIcon);
+            m_iconResized = true;
+        }
+        wxPoint charImagePos(m_position.x + 3.5, m_position.y + m_size.y - 28);
+        gc->DrawBitmap(m_resizedElementIcon, charImagePos.x, charImagePos.y, 28, 28);
     }
 
-    //gc->DrawText(m_charName, m_position.x + 10, m_position.y + 10);
+    gc->SetBrush(wxBrush(wxColour(48, 49, 71, 255)));
+    int sizeConstBox = 20;    
+    if (m_ownerLabel_one && m_leftConsts >= 0) {
+        gc->DrawRoundedRectangle(m_position.x, m_position.y, sizeConstBox, sizeConstBox, 3);
+
+        wxFont font(12, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_EXTRABOLD, false, "Noto Sans JP");
+        if (!font.IsOk()) {
+            wxLogError("Font not available");
+            return;
+        }
+        gc->SetFont(font, wxColour(255, 255, 255));  // Белый цвет текста
+
+        wxString text = std::to_string(m_leftConsts);
+        wxDouble textWidth, textHeight;
+        gc->GetTextExtent(text, &textWidth, &textHeight);
+
+        // Вычисляем позиции текста для центрирования
+        int centeredX = m_position.x + (sizeConstBox - textWidth) / 2;
+        int centeredY = m_position.y + (sizeConstBox - textHeight) / 2;
+
+        // Рисуем текст
+        gc->DrawText(text, centeredX, centeredY);
+    }
+    if (m_ownerLabel_two && m_rightConsts >= 0) {
+        int rightBoxPositionX = m_position.x + m_size.x - sizeConstBox;
+        int rightBoxPositionY = m_position.y;
+        gc->DrawRoundedRectangle(rightBoxPositionX, rightBoxPositionY, sizeConstBox, sizeConstBox, 3);
+
+        wxFont font(12, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_EXTRABOLD, false, "Noto Sans JP");
+        if (!font.IsOk()) {
+            wxLogError("Font not available");
+            return;
+        }
+        gc->SetFont(font, wxColour(255, 255, 255));  // Белый цвет текста
+
+        wxString text = std::to_string(m_rightConsts);
+        wxDouble textWidth, textHeight;
+        gc->GetTextExtent(text, &textWidth, &textHeight);
+
+        // Вычисляем позиции текста для центрирования
+        int centeredX = rightBoxPositionX + (sizeConstBox - textWidth) / 2;
+        int centeredY = rightBoxPositionY + (sizeConstBox - textHeight) / 2;
+
+        // Рисуем текст
+        gc->DrawText(text, centeredX, centeredY);
+    }
+
 }
 
 void CharBox::UpdateStatus()
@@ -71,21 +117,17 @@ void CharBox::UpdateStatus()
 
     if (std::find(pickedList.begin(), pickedList.end(), m_charName) != pickedList.end()) {
         m_status = CharacterStatus::Picked;
-        std::cout << "Picked " << m_charName << std::endl;
     }
     else if (std::find(bannedList.begin(), bannedList.end(), m_charName) != bannedList.end()) {
         m_status = CharacterStatus::Banned;
         m_isSelected = false;
-        std::cout << "Banned " << m_charName << std::endl;
     }
     else if (std::find(pickedEnemyList.begin(), pickedEnemyList.end(), m_charName) != pickedEnemyList.end()) {
         m_status = CharacterStatus::Picked;
-        std::cout << "Picked Enemy " << m_charName << std::endl;
     }
     else if (std::find(bannedEnemyList.begin(), bannedEnemyList.end(), m_charName) != bannedEnemyList.end()) {
         m_status = CharacterStatus::Banned;
         m_isSelected = false;
-        std::cout << "Banned Enemy " << m_charName << std::endl;
     }
     else {
         m_status = CharacterStatus::Available;
@@ -97,7 +139,6 @@ void CharBox::Select(bool isSelected)
 {
     if (m_status != CharacterStatus::Available) { 
         m_isSelected = false;
-        std::cout << "m_is sle";
         return;
     }
     m_isSelected = isSelected;
@@ -146,8 +187,8 @@ bool CharBox::isActive() const
 
 void CharBox::RenderGlow(wxGraphicsContext* gc)
 {
-    const int numIterations = 20;  // Количество итераций для свечения
-    const int maxGlowOffset = 15;  // Максимальный размер свечения
+    const int numIterations = 10;  // Количество итераций для свечения
+    const int maxGlowOffset = 40;  // Максимальный размер свечения
 
     for (int i = 0; i < numIterations; ++i)
     {

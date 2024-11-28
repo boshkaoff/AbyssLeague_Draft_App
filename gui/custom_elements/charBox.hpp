@@ -2,6 +2,7 @@
 
 #include <wx/wx.h>
 #include <wx/graphics.h>
+#include <wx/dcbuffer.h>
 #include <string>
 
 enum class CharacterStatus {
@@ -19,7 +20,7 @@ enum class OwnerLabel {
 class CharBox
 {
 public:
-    CharBox(const wxBitmap& characterImage, const wxPoint& position, const wxSize& size, int group_id, const std::string& charName);
+    CharBox(const wxBitmap& characterImage, const wxBitmap& elementIcon, const wxPoint& position, const wxSize& size, int group_id, const std::string& charName);
 
     void Render(wxGraphicsContext* gc);
     void UpdateStatus();
@@ -35,6 +36,9 @@ public:
     void SetPosition(wxPoint point);
     wxPoint GetPosition() { return m_position; }
 
+    void SetLeftConsts(const int num) { m_leftConsts = num; }
+    void SetRightConsts(const int num) { m_rightConsts = num; }
+
     void SetInactive();
     
     bool isActive() const;
@@ -44,11 +48,23 @@ private:
     void RenderGlow(wxGraphicsContext* gc);
 
     wxBitmap m_characterImage;
+    wxBitmap m_elementIcon;
+
     wxPoint m_position;
     wxSize m_size;
     int m_group_id;
     std::string m_charName;
     std::string m_charElement;
+    wxBitmap m_resizedCharacterImage;
+    wxBitmap m_resizedElementIcon;
+
+    int m_leftConsts;
+    int m_rightConsts;
+
+    wxBitmap m_cachedGlow;
+    bool m_imageResized = false;
+    bool m_iconResized = false;
+    bool m_glowCached = false;
 
     wxColour m_glowColor;
     CharacterStatus m_status = CharacterStatus::Available;

@@ -4,6 +4,8 @@
 #include <wx/graphics.h>
 #include <wx/wx.h>
 
+#include <thread>
+
 #include "../ui_consts.h"
 #include "../ui_colors.h"
 #include "../methods_id.h"
@@ -14,14 +16,16 @@
 
 #include "../resources/resourceManager.hpp"
 
+#include "../../web/draft_cummunicator/draftCommunicator.hpp"
+
+#include "../../core/logs/logs.h"
+
 wxBEGIN_EVENT_TABLE(MainPanel, wxPanel)
 EVT_PAINT(MainPanel::OnPaint)
 EVT_BUTTON(ID_CLOSE_BUTTON, MainPanel::OnCloseButton)
 EVT_BUTTON(ID_MINIMIZE_BUTTON, MainPanel::OnMinimizeButton)
 EVT_SIZE(MainPanel::OnSize)
 EVT_LEFT_UP(MainPanel::OnMouseLeftDown)
-EVT_TIMER(ID_PLAYER_ONE_TIMER, MainPanel::OnPlayerOneTimer)
-EVT_TIMER(ID_PLAYER_TWO_TIMER, MainPanel::OnPlayerTwoTimer)
 wxEND_EVENT_TABLE()
 
 MainPanel::MainPanel(wxWindow* parent)
@@ -31,14 +35,15 @@ MainPanel::MainPanel(wxWindow* parent)
     SetBackgroundStyle(wxBG_STYLE_PAINT);
     SetBackgroundColour(al_colors::BACKGROUND_COLOR);
     InitUI();
-    InitTimers();
-
+    m_started = false; m_sendPing = false;
+    SetDoubleBuffered(true);
     UpdateActivePlayers();
     UpdateActivePickBox();
     Bind(wxEVT_LEFT_DOWN, &MainPanel::OnMouseLeftDown, this);
     Bind(wxEVT_COMMAND_BUTTON_CLICKED, &MainPanel::RefreshPanel, this, al_id::MAIN_PANEL_REFRESH);
     Bind(wxEVT_COMMAND_BUTTON_CLICKED, &MainPanel::UpdateActiveElements, this, al_id::MAIN_PANEL_UPDATE_PLAYERS_ACTIVE);
     Bind(wxEVT_COMMAND_BUTTON_CLICKED, &MainPanel::EnemyPickAccept, this, al_id::MAIN_PANEL_ENEMY_PICK_ACCEPT);
+    Bind(wxEVT_COMMAND_BUTTON_CLICKED, &MainPanel::DraftPrepared, this, al_id::MAIN_PANEL_DRAFT_PREPARED);
 }
 
 MainPanel::~MainPanel()
@@ -55,8 +60,32 @@ void MainPanel::InitUI()
     player_two = new PlayerBadge2();
 
     pick_ban_panel = new PickBanPanel(this);
+    pick_ban_panel->Hide();
+
     confirm_action = new CustomButton(this, wxID_ANY, "Confirm", wxPoint(300, 100), wxSize(117, 33), wxColour(48, 49, 71), wxColour(229, 231, 255), 11, wxColour(19, 21, 27));
     Connect(confirm_action->GetId(), wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(MainPanel::OnConfirmAction));
+    confirm_action->Hide();
+
+    int btnWidth = 117;
+    int btnHeight = 33;
+
+    wxSize parentSize = this->GetClientSize();
+
+    int posX = (parentSize.GetWidth() - btnWidth) / 2;
+    int posY = (parentSize.GetHeight() - btnHeight) / 2;
+
+    ready_button = new CustomButton(
+        this,
+        wxID_ANY,
+        "Ready",
+        wxPoint(posX, posY),
+        wxSize(btnWidth, btnHeight),
+        wxColour(48, 49, 71),
+        wxColour(229, 231, 255),
+        11,
+        wxColour(19, 21, 27)
+    );
+    Connect(ready_button->GetId(), wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(MainPanel::OnReadyButton));
 
     for (int i = 0; i < 8; ++i) {
         player_box_vector.push_back(new PickBox());  
@@ -112,6 +141,10 @@ void MainPanel::InitUI()
         section_posX += 50;
     }
 
+    m_timerPanel = new TimerPanel(this);
+    m_timerPanel->SetSize(wxSize(300, 120));
+    m_timerPanel->SetPosition(wxPoint((GetSize().GetWidth() - 300) / 2, -40));
+    m_timerPanel->Hide();
 }
 
 void MainPanel::OnSize(wxSizeEvent& event)
@@ -125,28 +158,6 @@ void MainPanel::OnSize(wxSizeEvent& event)
     }
 }
 
-void MainPanel::InitTimers()
-{
-    player_one_time_left = 90;
-    player_two_time_left = 90;
-
-    player_one_timer.SetOwner(this, ID_PLAYER_ONE_TIMER);
-    player_two_timer.SetOwner(this, ID_PLAYER_TWO_TIMER);
-
-    player_one_timer.Start(1000);
-    player_two_timer.Start(1000);
-}
-
-void MainPanel::OnPlayerOneTimer(wxTimerEvent& event)
-{
-
-}
-
-void MainPanel::OnPlayerTwoTimer(wxTimerEvent& event)
-{
-
-}
-
 bool MainPanel::IsBeingResized() {
     return wxGetKeyState(WXK_LEFT) || wxGetKeyState(WXK_RIGHT) || wxGetKeyState(WXK_UP) || wxGetKeyState(WXK_DOWN);
 }
@@ -157,12 +168,37 @@ void MainPanel::OnPaint(wxPaintEvent& event)
     wxAutoBufferedPaintDC dc(this);
     dc.Clear();
 
-    wxGraphicsContext* gc = wxGraphicsContext::Create(dc);
-    if (!gc)
+    wxGraphicsRenderer* renderer = wxGraphicsRenderer::GetDirect2DRenderer();
+    if (!renderer)
     {
-        wxLogError("Failed to create wxGraphicsContext");
+        renderer = wxGraphicsRenderer::GetGDIPlusRenderer();
+    }
+    wxGraphicsContext* gc = renderer->CreateContext(dc);
+
+    if (!m_started && m_sendPing) {
+        wxFont font(28, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false, "Noto Sans JP");
+        gc->SetFont(font, wxColour(229, 231, 255, 255));
+
+        wxSize panelSize = GetClientSize();
+
+        wxString text = "Waiting for opponent";
+
+        double textWidth, textHeight;
+        gc->GetTextExtent(text, &textWidth, &textHeight);
+
+        double posX = (panelSize.GetWidth() - textWidth) / 2.0;
+        double posY = (panelSize.GetHeight() - textHeight) / 2.0;
+
+        gc->DrawText(text, posX, posY);
+        
+        delete gc;
         return;
     }
+    else if (!m_started) {
+        return;
+    }
+
+    gc->SetInterpolationQuality(wxINTERPOLATION_BEST);
 
     wxSize size = GetSize();
     double width = size.GetWidth();
@@ -180,8 +216,8 @@ void MainPanel::OnPaint(wxPaintEvent& event)
     gc->DrawRectangle(0, 0, 237, height);
     gc->DrawRectangle(width - 235, 0, 237, height);
 
-    player_one->Render(dc, wxPoint(-10, -10), wxSize(280, 54), DraftDataManager::getNickname(1));
-    player_two->Render(dc, wxPoint(width - 270, -10), wxSize(280, 54), DraftDataManager::getNickname(2));
+    player_one->Render(gc, wxPoint(-10, -10), wxSize(280, 54), DraftDataManager::getNickname(1));
+    player_two->Render(gc, wxPoint(width - 270, -10), wxSize(280, 54), DraftDataManager::getNickname(2));
 
     for (auto el_b : section_buttons)
     {
@@ -196,28 +232,28 @@ void MainPanel::OnPaint(wxPaintEvent& event)
     int yOffset = 60; 
     for (int i = 0; i < player_box_vector.size(); ++i) {
         wxPoint position(-10, yOffset);  
-        player_box_vector[i]->Render(dc, position, wxSize(240, 112));  
+        player_box_vector[i]->Render(gc, position, wxSize(240, 112));  
         yOffset += 112 + 6;
     }
 
     yOffset = 60;
     for (int i = 0; i < enemy_box_vector.size(); ++i) {
         wxPoint position(width - 230, yOffset);  
-        enemy_box_vector[i]->Render(dc, position, wxSize(240, 112));  
+        enemy_box_vector[i]->Render(gc, position, wxSize(240, 112));  
         yOffset += 112 + 6;
     }
 
     int xOffset = 480;
     for (int i = 0; i < player_box_ban_vector.size(); ++i) {
         wxPoint position(xOffset, 10);
-        player_box_ban_vector[i]->Render(dc, position, wxSize(60, 60));
+        player_box_ban_vector[i]->Render(gc, position, wxSize(60, 60));
         xOffset += 60 + 20;
     }
 
     xOffset = width - 700;
     for (int i = 0; i < enemy_box_ban_vector.size(); ++i) {
         wxPoint position(xOffset, 10);
-        enemy_box_ban_vector[i]->Render(dc, position, wxSize(60, 60));
+        enemy_box_ban_vector[i]->Render(gc, position, wxSize(60, 60));
         xOffset += 60 + 20;
     }
 
@@ -279,6 +315,23 @@ void MainPanel::OnConfirmAction(wxCommandEvent& event)
     Refresh();
 }
 
+void MainPanel::OnReadyButton(wxCommandEvent& event)
+{
+    std::thread([this]() 
+        {
+            if (DraftCommunicator::SendPing()) {
+                m_sendPing = true;
+            }
+            else {
+                wxLogError("Error while sending ready state, SEND TIKEN TO DEVELOPERS!!! EXITING");
+                //std::exit(1);
+            }
+        }).detach();
+
+    ready_button->Hide();
+    Refresh();
+}
+
 
 void MainPanel::EnemyPickAccept(wxCommandEvent& event)
 {
@@ -324,6 +377,21 @@ void MainPanel::EnemyPickAccept(wxCommandEvent& event)
     Refresh();
 }
 
+void MainPanel::DraftPrepared(wxCommandEvent& event)
+{
+
+    if (!m_started) {
+
+        pick_ban_panel->Show();
+        confirm_action->Show();
+        m_timerPanel->Show();
+        UpdateActivePlayers();
+        UpdateActivePickBox();
+        m_started = true;
+    }
+
+}
+
 
 void MainPanel::OnMinimizeButton(wxCommandEvent& event)
 {
@@ -342,6 +410,8 @@ void MainPanel::RefreshPanel(wxCommandEvent& event)
 void MainPanel::OnMouseLeftDown(wxMouseEvent& event)
 {
     wxPoint mousePos = event.GetPosition();
+
+    LOG_INFO("EVENT MOUSE FOWN MAINPANEL");
 
     // Обработка кнопок элементов
     for (auto& button : section_buttons) {
@@ -415,7 +485,6 @@ void MainPanel::SetActiveGroup(int group_id, int player_id)
         break;
     }
 
-    // Определяем фильтр игрока
     if (player_id == PLAYER_ONE) {
         player_filter = 1;
     }
@@ -423,8 +492,6 @@ void MainPanel::SetActiveGroup(int group_id, int player_id)
         player_filter = 2;
     }
 
-
-    // Применяем фильтры
     pick_ban_panel->SetElementFilter(element_filter);
     pick_ban_panel->SetPlayerFilter(player_filter); 
     pick_ban_panel->UpdateCharBoxes(); 
@@ -434,13 +501,49 @@ void MainPanel::SetActiveGroup(int group_id, int player_id)
 
 void MainPanel::UpdateActivePlayers()
 {
-    if (DraftDataManager::getTypeOfDraft() == "first_pick") {
-        player_one->SetActive(ScriptManager::isOurPick());
-        player_two->SetActive(!ScriptManager::isOurPick());
+    bool isSecondPick = (DraftDataManager::getTypeOfDraft() == "second_pick");
+    bool ourPick = ScriptManager::isOurPick();
+
+    if (!isSecondPick) {
+        player_one->SetActive(ourPick);
+        player_two->SetActive(!ourPick);
+
+        if (ourPick)
+        {
+            m_timerPanel->StopTimerForPlayer2();
+            m_timerPanel->SetTimeLeftPlayer1(90);
+            m_timerPanel->SetPlayer1Active(true);
+            m_timerPanel->SetPlayer2Active(false);
+            m_timerPanel->StartTimerForPlayer1();
+        }
+        else
+        {
+            m_timerPanel->StopTimerForPlayer1();
+            m_timerPanel->SetTimeLeftPlayer2(90);
+            m_timerPanel->SetPlayer1Active(false);
+            m_timerPanel->SetPlayer2Active(true);
+            m_timerPanel->StartTimerForPlayer2();
+        }
     }
     else {
-        player_one->SetActive(!ScriptManager::isOurPick());
-        player_two->SetActive(ScriptManager::isOurPick());
+        player_one->SetActive(!ourPick);
+        player_two->SetActive(ourPick);
+        if (ourPick)
+        {
+            m_timerPanel->StopTimerForPlayer1();
+            m_timerPanel->SetTimeLeftPlayer2(90);
+            m_timerPanel->SetPlayer1Active(false);
+            m_timerPanel->SetPlayer2Active(true);
+            m_timerPanel->StartTimerForPlayer2();
+        }
+        else
+        {
+            m_timerPanel->StopTimerForPlayer2();
+            m_timerPanel->SetTimeLeftPlayer1(90);
+            m_timerPanel->SetPlayer1Active(true);
+            m_timerPanel->SetPlayer2Active(false);
+            m_timerPanel->StartTimerForPlayer1();
+        }
     }
 }
 

@@ -13,6 +13,7 @@
 #include "playerCards/player.hpp"
 #include "playerCards/player2.hpp"
 #include "pick_ban_panel/pickBanPanel.hpp"
+#include "timer_panel/time_panel.hpp"
 
 enum SectionID
 {
@@ -32,8 +33,6 @@ enum
 {
     ID_CLOSE_BUTTON = wxID_HIGHEST + 1,
     ID_MINIMIZE_BUTTON,
-    ID_PLAYER_ONE_TIMER,
-    ID_PLAYER_TWO_TIMER
 };
 
 class MainPanel : public wxPanel
@@ -47,10 +46,6 @@ private:
     void OnPaint(wxPaintEvent& event);
     void OnSize(wxSizeEvent& event);
 
-    void InitTimers();
-    void OnPlayerOneTimer(wxTimerEvent& event);
-    void OnPlayerTwoTimer(wxTimerEvent& event);
-
     bool IsBeingResized();
     void OnMinimizeButton(wxCommandEvent& event);
     void RefreshPanel(wxCommandEvent& event);
@@ -63,17 +58,16 @@ private:
 
     void OnCloseButton(wxCommandEvent& event);
     void OnConfirmAction(wxCommandEvent& event);
+    void OnReadyButton(wxCommandEvent& event);
 
     void EnemyPickAccept(wxCommandEvent& event);
+    void DraftPrepared(wxCommandEvent& event);
 
+    bool m_started;
+    bool m_sendPing;
     int active_group = -2;
     int active_element_group = -2;
     int active_player_group = -2;
-    int player_one_time_left;
-    int player_two_time_left;
-
-    wxTimer player_one_timer;
-    wxTimer player_two_timer;
 
     wxBitmap background_bitmap;
     MiniButton* close_button;
@@ -82,6 +76,8 @@ private:
     PlayerBadge2* player_two;
     PickBanPanel* pick_ban_panel;
     CustomButton* confirm_action;
+    CustomButton* ready_button;
+    TimerPanel* m_timerPanel;
 
     std::vector<PickBox*> player_box_vector;
     std::vector<PickBox*> enemy_box_vector;

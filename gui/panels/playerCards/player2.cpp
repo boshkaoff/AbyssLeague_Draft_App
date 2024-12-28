@@ -16,9 +16,12 @@ PlayerBadge2::PlayerBadge2() : m_active(false)
 
 void PlayerBadge2::Render(wxAutoBufferedPaintDC& dc, const wxPoint& position, const wxSize& size, const wxString& playerName)
 {
-    wxGraphicsContext* gc = wxGraphicsContext::Create(dc);
-    if (!gc)
-        return;
+    wxGraphicsRenderer* renderer = wxGraphicsRenderer::GetDirect2DRenderer();
+    if (!renderer)
+    {
+        renderer = wxGraphicsRenderer::GetGDIPlusRenderer();
+    }
+    wxGraphicsContext* gc = renderer->CreateContext(dc);
 
     // Glow effect if active
     if (m_active)
@@ -32,7 +35,7 @@ void PlayerBadge2::Render(wxAutoBufferedPaintDC& dc, const wxPoint& position, co
             int offset = static_cast<int>(maxGlowOffset * factor);  // Увеличение радиуса свечения
             int alpha = static_cast<int>(20 * (1.0 - factor));  // Плавное уменьшение прозрачности (альфа)
 
-            wxColour glowColor(48, 49, 71, alpha);  // Цвет свечения с уменьшением прозрачности
+            wxColour glowColor(222, 70, 85, alpha);  // Цвет свечения с уменьшением прозрачности
             gc->SetBrush(wxBrush(glowColor));
 
             // Создание пути для увеличенного закругленного прямоугольника
@@ -45,8 +48,7 @@ void PlayerBadge2::Render(wxAutoBufferedPaintDC& dc, const wxPoint& position, co
         }
     }
 
-    gc->SetBrush(wxBrush(wxColour(19, 21, 27)));
-    gc->SetPen(wxPen(wxColour(27, 30, 38)));
+    gc->SetBrush(wxBrush(wxColour(222, 70, 85)));
 
     // Main rounded rectangle path
     wxGraphicsPath path = gc->CreatePath();
@@ -54,23 +56,15 @@ void PlayerBadge2::Render(wxAutoBufferedPaintDC& dc, const wxPoint& position, co
     gc->FillPath(path);
     gc->StrokePath(path);
 
-    // Custom font
-    wxFont font(14, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_MEDIUM, false, wxT("Noto Sans JP"));
-    dc.SetFont(font);
+    wxFont font(16, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_EXTRABOLD, false, wxT("Noto Sans JP"));
+    gc->SetFont(font, wxColour(255,255,255, 255));
 
-    // Text color
-    dc.SetTextForeground(wxColour(135, 154, 186));  // White text
-
-    // Calculate the text position
-    wxCoord textWidth, textHeight;
-    dc.GetTextExtent(playerName, &textWidth, &textHeight);
-    int textX = position.x + 38 + 92;
+    wxDouble textWidth, textHeight;
+    gc->GetTextExtent(playerName, &textWidth, &textHeight);
+    int textX = position.x + size.x - 38 - textWidth;
     int textY = position.y + (size.y - textHeight) / 2 + 4;
+    gc->DrawText(playerName, textX, textY);
 
-    // Draw the player name
-    dc.DrawText(playerName, textX, textY);
-
-    // Clean up
     delete gc;
 }
 

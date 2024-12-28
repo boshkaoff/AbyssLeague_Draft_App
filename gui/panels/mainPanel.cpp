@@ -20,6 +20,8 @@ EVT_BUTTON(ID_CLOSE_BUTTON, MainPanel::OnCloseButton)
 EVT_BUTTON(ID_MINIMIZE_BUTTON, MainPanel::OnMinimizeButton)
 EVT_SIZE(MainPanel::OnSize)
 EVT_LEFT_UP(MainPanel::OnMouseLeftDown)
+EVT_TIMER(ID_PLAYER_ONE_TIMER, MainPanel::OnPlayerOneTimer)
+EVT_TIMER(ID_PLAYER_TWO_TIMER, MainPanel::OnPlayerTwoTimer)
 wxEND_EVENT_TABLE()
 
 MainPanel::MainPanel(wxWindow* parent)
@@ -29,7 +31,8 @@ MainPanel::MainPanel(wxWindow* parent)
     SetBackgroundStyle(wxBG_STYLE_PAINT);
     SetBackgroundColour(al_colors::BACKGROUND_COLOR);
     InitUI();
-    
+    InitTimers();
+
     UpdateActivePlayers();
     UpdateActivePickBox();
     Bind(wxEVT_LEFT_DOWN, &MainPanel::OnMouseLeftDown, this);
@@ -86,8 +89,8 @@ void MainPanel::InitUI()
     section_buttons.push_back(new SectionButton(anemoIcon, wxDefaultPosition,    section_size, ELEMENT_ANEMO));
     section_buttons.push_back(new SectionButton(dendroIcon, wxDefaultPosition,   section_size, ELEMENT_DENDRO));
 
-    section_buttons.push_back(new SectionButton(wxBitmap(), wxDefaultPosition, section_size, PLAYER_ONE));
-    section_buttons.push_back(new SectionButton(wxBitmap(), wxDefaultPosition,   section_size, PLAYER_TWO));
+    player_section_buttons.push_back(new SectionButton(wxBitmap(), wxDefaultPosition, section_size, PLAYER_ONE));
+    player_section_buttons.push_back(new SectionButton(wxBitmap(), wxDefaultPosition,   section_size, PLAYER_TWO));
 
     wxSize size = GetSize();
     double size_x = size.GetWidth();
@@ -102,10 +105,10 @@ void MainPanel::InitUI()
     }
 
     section_posX += 30;
-    for (size_t i = 7; i <= 8; i++)
+    for (size_t i = 0; i < 2; i++)
     {
         wxPoint section_point = wxPoint(section_posX, section_posY);
-        section_buttons[i]->SetPos(section_point);
+        player_section_buttons[i]->SetPos(section_point);
         section_posX += 50;
     }
 
@@ -120,6 +123,28 @@ void MainPanel::OnSize(wxSizeEvent& event)
         Refresh(); 
         event.Skip(); 
     }
+}
+
+void MainPanel::InitTimers()
+{
+    player_one_time_left = 90;
+    player_two_time_left = 90;
+
+    player_one_timer.SetOwner(this, ID_PLAYER_ONE_TIMER);
+    player_two_timer.SetOwner(this, ID_PLAYER_TWO_TIMER);
+
+    player_one_timer.Start(1000);
+    player_two_timer.Start(1000);
+}
+
+void MainPanel::OnPlayerOneTimer(wxTimerEvent& event)
+{
+
+}
+
+void MainPanel::OnPlayerTwoTimer(wxTimerEvent& event)
+{
+
 }
 
 bool MainPanel::IsBeingResized() {
@@ -159,6 +184,11 @@ void MainPanel::OnPaint(wxPaintEvent& event)
     player_two->Render(dc, wxPoint(width - 270, -10), wxSize(280, 54), DraftDataManager::getNickname(2));
 
     for (auto el_b : section_buttons)
+    {
+        el_b->Render(gc);
+    }
+
+    for (auto el_b : player_section_buttons)
     {
         el_b->Render(gc);
     }
@@ -207,6 +237,7 @@ void MainPanel::OnCloseButton(wxCommandEvent& event)
     {
         parentFrame->Close(true); 
     }
+    std::exit(1);
 }
 
 void MainPanel::OnConfirmAction(wxCommandEvent& event)
@@ -311,57 +342,95 @@ void MainPanel::RefreshPanel(wxCommandEvent& event)
 void MainPanel::OnMouseLeftDown(wxMouseEvent& event)
 {
     wxPoint mousePos = event.GetPosition();
+
+    // Обработка кнопок элементов
     for (auto& button : section_buttons) {
-        int group_id = button->OnMouseDown(mousePos); 
-        if (group_id >= 0) {  
-            if (active_group == group_id) {
-                SetActiveGroup(-1);
+        int group_id = button->OnMouseDown(mousePos);
+        if (group_id >= 0) {
+            if (active_element_group == group_id) {
+                active_element_group = -1;  // Сброс фильтра
                 button->OnMouseDown(wxPoint(0, 0));
-                active_group = -2;
-                std::cout << "On mouse left down" << std::endl;
+                SetActiveGroup(active_element_group, active_player_group);
             }
             else {
-                SetActiveGroup(group_id);
-                active_group = group_id;
+                active_element_group = group_id;  // Устанавливаем новый фильтр
+                SetActiveGroup(active_element_group, active_player_group);
             }
         }
     }
+
+    // Обработка кнопок игроков
+    for (auto& button : player_section_buttons) {
+        int player_id = button->OnMouseDown(mousePos);
+        if (player_id >= 0) {
+            if (active_player_group == player_id) {
+                active_player_group = -1;  // Сброс фильтра
+                button->OnMouseDown(wxPoint(0, 0));
+                SetActiveGroup(active_element_group, active_player_group);
+            }
+            else {
+                active_player_group = player_id;  // Устанавливаем новый фильтр
+                SetActiveGroup(active_element_group, active_player_group);
+            }
+        }
+    }
+
+
     event.Skip();
 }
 
-void MainPanel::SetActiveGroup(int group_id)
+
+void MainPanel::SetActiveGroup(int group_id, int player_id)
 {
- 
+    std::string element_filter = "";
+    int player_filter = -2;
+
+    // Определяем фильтр элемента
     switch (group_id)
     {
     case ELEMENT_PYRO:
-        pick_ban_panel->SetElementFilter("Pyro");
+        element_filter = "Pyro";
         break;
     case ELEMENT_CRYO:
-        pick_ban_panel->SetElementFilter("Cryo");
+        element_filter = "Cryo";
         break;
     case ELEMENT_ELECTRO:
-        pick_ban_panel->SetElementFilter("Electro");
+        element_filter = "Electro";
         break;
     case ELEMENT_HYDRO:
-        pick_ban_panel->SetElementFilter("Hydro");
+        element_filter = "Hydro";
         break;
     case ELEMENT_GEO:
-        pick_ban_panel->SetElementFilter("Geo");
+        element_filter = "Geo";
         break;
     case ELEMENT_ANEMO:
-        pick_ban_panel->SetElementFilter("Anemo");
+        element_filter = "Anemo";
         break;
     case ELEMENT_DENDRO:
-        pick_ban_panel->SetElementFilter("Dendro");
+        element_filter = "Dendro";
         break;
     default:
-        pick_ban_panel->SetElementFilter(""); // Сброс фильтра
+        element_filter = "";
+        player_filter = -2;
         break;
     }
-    pick_ban_panel->UpdateCharBoxes(); // Обновляем боксы на панели `PickBanPanel`
+
+    // Определяем фильтр игрока
+    if (player_id == PLAYER_ONE) {
+        player_filter = 1;
+    }
+    else if (player_id == PLAYER_TWO) {
+        player_filter = 2;
+    }
+
+
+    // Применяем фильтры
+    pick_ban_panel->SetElementFilter(element_filter);
+    pick_ban_panel->SetPlayerFilter(player_filter); 
+    pick_ban_panel->UpdateCharBoxes(); 
     Refresh();
 }
+
 
 void MainPanel::UpdateActivePlayers()
 {

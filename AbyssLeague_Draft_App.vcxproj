@@ -229,12 +229,14 @@
     <ClCompile Include="gui\custom_elements\charBox.cpp" />
     <ClCompile Include="gui\custom_elements\sectionButton.cpp" />
     <ClCompile Include="gui\custom_elements\MiniButton.cpp" />
+    <ClCompile Include="gui\handler\ui_refresh.cpp" />
     <ClCompile Include="gui\mainWindow.cpp" />
     <ClCompile Include="gui\custom_elements\pickBox\pickBox.cpp" />
     <ClCompile Include="gui\panels\mainPanel.cpp" />
     <ClCompile Include="gui\panels\pick_ban_panel\pickBanPanel.cpp" />
     <ClCompile Include="gui\panels\playerCards\player2.cpp" />
     <ClCompile Include="gui\panels\playerCards\player.cpp" />
+    <ClCompile Include="gui\panels\timer_panel\time_panel.cpp" />
     <ClCompile Include="gui\resources\resourceManager.cpp" />
     <ClCompile Include="web\draft_cummunicator\draftCommunicator.cpp" />
     <ClCompile Include="web\server_communicator\serverCommunicator.cpp" />
@@ -253,9 +255,11 @@
     <ClInclude Include="gui\custom_elements\charBox.hpp" />
     <ClInclude Include="gui\custom_elements\sectionButton.hpp" />
     <ClInclude Include="gui\custom_elements\MiniButton.hpp" />
+    <ClInclude Include="gui\handler\ui_refresh.hpp" />
     <ClInclude Include="gui\mainWindow.hpp" />
     <ClInclude Include="gui\methods_id.h" />
     <ClInclude Include="gui\panels\pick_ban_panel\pickBanPanel.hpp" />
+    <ClInclude Include="gui\panels\timer_panel\time_panel.hpp" />
     <ClInclude Include="gui\panels_id.h" />
     <ClInclude Include="gui\custom_elements\pickBox\pickBox.hpp" />
     <ClInclude Include="gui\panels\mainPanel.hpp" />

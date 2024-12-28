@@ -97,7 +97,9 @@ bool MyApp::OnInit() {
         }
 
         ScriptManager::StartScript(state);
-        MainFrame* frame = new MainFrame("AbyssLeague draft");
+        MainFrame* m_mainWindow = new MainFrame("AbyssLeague draft");
+        wxIcon icon("IDI_APP_ICON", wxBITMAP_TYPE_ICO_RESOURCE);
+        m_mainWindow->SetIcon(icon);
 #ifndef  DEBUG_MY_OWN
         }
     else {

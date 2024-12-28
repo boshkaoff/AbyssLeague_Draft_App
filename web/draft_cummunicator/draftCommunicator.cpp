@@ -34,7 +34,7 @@ bool DraftCommunicator::SendPick(std::string& char_name, TypeOfPick type) {
     boost::thread([&communicator, &responsePromise, request_body, type_of_action]() {
         try {
             std::string response = communicator.send_post_request_with_token(
-                LINK_TO_SERVER, PORT_TO_SERVER, "/draft/pick", request_body.dump(), jwt);
+                LINK_TO_SERVER, PORT_TO_SERVER, ENDPOINT_DRAFT_PICK, request_body.dump(), jwt);
             responsePromise.set_value(response);
         }
         catch (const std::exception& e) {
@@ -44,10 +44,10 @@ bool DraftCommunicator::SendPick(std::string& char_name, TypeOfPick type) {
 
         // Ожидание ответа с тайм-аутом 5 секунд
         auto status = responseFuture.wait_for(std::chrono::seconds(5));
+        std::string response = responseFuture.get();
         if (status == std::future_status::ready) {
             try {
                 // Парсим JSON-ответ
-                std::string response = responseFuture.get();
                 auto response_json = nlohmann::json::parse(response);
 
                 if (response_json.contains("message") && response_json["message"] == "success") {
@@ -60,7 +60,7 @@ bool DraftCommunicator::SendPick(std::string& char_name, TypeOfPick type) {
                 }
             }
             catch (const nlohmann::json::exception& e) {
-                std::cerr << "Failed to parse server response: " << e.what() << std::endl;
+                std::cerr << "Failed to parse server response: " << e.what() << response << std::endl;
                 return false;
             }
         }

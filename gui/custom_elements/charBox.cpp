@@ -10,17 +10,13 @@ CharBox::CharBox(const wxBitmap& characterImage, const wxBitmap& elementIcon, co
 void CharBox::Render(wxGraphicsContext* gc)
 {
     wxColour backgroundColor;
-    if (m_status == CharacterStatus::Picked) {
-        backgroundColor = wxColour(71, 168, 232);
-        m_glowColor = wxColour(71, 168, 232);
-    }
-    else if (m_status == CharacterStatus::Banned) {
-        backgroundColor = wxColour(222, 70, 85);
-        m_glowColor = wxColour(222, 70, 85);
+    if (m_status == CharacterStatus::Picked || m_status == CharacterStatus::Banned) {
+        backgroundColor = wxColour(169, 169, 169); 
+        m_glowColor = wxColour(200, 200, 200); 
     }
     else {
         backgroundColor = wxColour(48, 49, 71);
-        m_glowColor = wxColour(147, 0, 255);
+        m_glowColor = wxColour(71, 168, 232);
     }
 
     // Цвет для выбранного состояния
@@ -29,7 +25,7 @@ void CharBox::Render(wxGraphicsContext* gc)
     }
 
     gc->SetBrush(wxBrush(backgroundColor));
-    gc->SetPen(wxPen(wxColour(16, 18, 22),2));
+    gc->SetPen(*wxTRANSPARENT_PEN);
     gc->DrawRoundedRectangle(m_position.x, m_position.y, m_size.x, m_size.y, 10);
 
     if (m_characterImage.IsOk())
@@ -40,6 +36,12 @@ void CharBox::Render(wxGraphicsContext* gc)
             wxImage resizedImage = characterImage.Rescale(128, 128, wxIMAGE_QUALITY_HIGH);
             m_resizedCharacterImage = wxBitmap(resizedImage);
             m_imageResized = true;
+        }
+        if (!m_imageGray && (m_status == CharacterStatus::Picked || m_status == CharacterStatus::Banned)) {
+            wxImage characterImage = m_resizedCharacterImage.ConvertToImage();
+            characterImage = characterImage.ConvertToGreyscale(); 
+            m_resizedCharacterImage = wxBitmap(characterImage);
+            m_imageGray = true;
         }
         wxPoint charImagePos(m_position.x + 7.5, m_position.y);
         gc->DrawBitmap(m_resizedCharacterImage, charImagePos.x, charImagePos.y, m_size.y, m_size.y);
@@ -58,9 +60,10 @@ void CharBox::Render(wxGraphicsContext* gc)
         gc->DrawBitmap(m_resizedElementIcon, charImagePos.x, charImagePos.y, 28, 28);
     }
 
-    gc->SetBrush(wxBrush(wxColour(48, 49, 71, 255)));
     int sizeConstBox = 20;    
+    gc->SetPen(wxPen(wxColour(255, 255, 255, 200), 1));
     if (m_ownerLabel_one && m_leftConsts >= 0) {
+        gc->SetBrush(wxBrush(wxColour(71, 168, 232, 255)));
         gc->DrawRoundedRectangle(m_position.x, m_position.y, sizeConstBox, sizeConstBox, 3);
 
         wxFont font(12, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_EXTRABOLD, false, "Noto Sans JP");
@@ -79,9 +82,10 @@ void CharBox::Render(wxGraphicsContext* gc)
         int centeredY = m_position.y + (sizeConstBox - textHeight) / 2;
 
         // Рисуем текст
-        gc->DrawText(text, centeredX, centeredY);
+        gc->DrawText(text, centeredX + 1, centeredY);
     }
     if (m_ownerLabel_two && m_rightConsts >= 0) {
+        gc->SetBrush(wxBrush(wxColour(222, 70, 85, 255)));
         int rightBoxPositionX = m_position.x + m_size.x - sizeConstBox;
         int rightBoxPositionY = m_position.y;
         gc->DrawRoundedRectangle(rightBoxPositionX, rightBoxPositionY, sizeConstBox, sizeConstBox, 3);
@@ -102,7 +106,7 @@ void CharBox::Render(wxGraphicsContext* gc)
         int centeredY = rightBoxPositionY + (sizeConstBox - textHeight) / 2;
 
         // Рисуем текст
-        gc->DrawText(text, centeredX, centeredY);
+        gc->DrawText(text, centeredX + 1, centeredY);
     }
 
 }
@@ -170,6 +174,16 @@ void CharBox::SetPosition(wxPoint point)
     m_position = point;
 }
 
+bool CharBox::GetOwner(int player_num)
+{
+    if (player_num == 1) {
+        return m_ownerLabel_one;
+    }
+    else {
+        return m_ownerLabel_two;
+    }
+}
+
 void CharBox::SetInactive()
 {
     m_isSelected = false;
@@ -188,7 +202,7 @@ bool CharBox::isActive() const
 void CharBox::RenderGlow(wxGraphicsContext* gc)
 {
     const int numIterations = 10;  // Количество итераций для свечения
-    const int maxGlowOffset = 40;  // Максимальный размер свечения
+    const int maxGlowOffset = 25;  // Максимальный размер свечения
 
     for (int i = 0; i < numIterations; ++i)
     {

@@ -35,6 +35,7 @@ public:
     std::string GetElement() const { return m_charElement; }
     void SetPosition(wxPoint point);
     wxPoint GetPosition() { return m_position; }
+    bool GetOwner(int player_num);
 
     void SetLeftConsts(const int num) { m_leftConsts = num; }
     void SetRightConsts(const int num) { m_rightConsts = num; }
@@ -65,6 +66,7 @@ private:
     bool m_imageResized = false;
     bool m_iconResized = false;
     bool m_glowCached = false;
+    bool m_imageGray = false;
 
     wxColour m_glowColor;
     CharacterStatus m_status = CharacterStatus::Available;

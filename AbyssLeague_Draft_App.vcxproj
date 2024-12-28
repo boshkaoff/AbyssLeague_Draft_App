@@ -112,6 +112,9 @@
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
+    <ResourceCompile>
+      <AdditionalIncludeDirectories>$(WXWIN)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
@@ -128,6 +131,9 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
+    <ResourceCompile>
+      <AdditionalIncludeDirectories>$(WXWIN)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Test1|Win32'">
     <ClCompile>
@@ -144,6 +150,9 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
+    <ResourceCompile>
+      <AdditionalIncludeDirectories>$(WXWIN)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -158,6 +167,9 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalDependencies>opencv_core4.lib;opencv_imgcodecs4.lib;opencv_imgproc4.lib;opencv_highgui4.lib;opencv_videoio4.lib;opencv_features2d4.lib;opencv_calib3d4.lib;opencv_objdetect4.lib;opencv_dnn4.lib;boost_system-vc143-mt-x64-1_85.lib;boost_thread-vc143-mt-x64-1_85.lib;boost_chrono-vc143-mt-x64-1_85.lib;boost_filesystem-vc143-mt-x64-1_85.lib;boost_json-vc143-mt-x64-1_85.lib;libcurl.lib;minizip.lib;ws2_32.lib;wldap32.lib;Crypt32.lib;lz4.lib;Normaliz.lib;archive.lib;tesseract54.lib;openjp2.lib;gif.lib;leptonica-1.84.1.lib;libpng16.lib;libwebp.lib;libsharpyuv.lib;libcrypto.lib;libssl.lib;zlib.lib;bz2.lib;lzma.lib;zstd.lib;argon2.lib</AdditionalDependencies>
     </Link>
+    <ResourceCompile>
+      <AdditionalIncludeDirectories>$(WXWIN)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -179,6 +191,9 @@
       <AdditionalLibraryDirectories>$(VCPKG)\installed\x64-windows-static\lib;$(WXWIN)\lib\vc_x64_lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>opencv_core4.lib;opencv_imgcodecs4.lib;opencv_imgproc4.lib;opencv_highgui4.lib;opencv_videoio4.lib;opencv_features2d4.lib;opencv_calib3d4.lib;opencv_objdetect4.lib;opencv_dnn4.lib;boost_system-vc143-mt-x64-1_85.lib;boost_thread-vc143-mt-x64-1_85.lib;boost_chrono-vc143-mt-x64-1_85.lib;boost_filesystem-vc143-mt-x64-1_85.lib;boost_json-vc143-mt-x64-1_85.lib;libcurl.lib;minizip.lib;ws2_32.lib;wldap32.lib;Crypt32.lib;lz4.lib;Normaliz.lib;archive.lib;tesseract54.lib;openjp2.lib;gif.lib;leptonica-1.84.1.lib;libpng16.lib;libwebp.lib;libsharpyuv.lib;zlib.lib;bz2.lib;lzma.lib;zstd.lib;argon2.lib;libssl.lib;libcrypto.lib</AdditionalDependencies>
     </Link>
+    <ResourceCompile>
+      <AdditionalIncludeDirectories>$(WXWIN)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Test1|x64'">
     <ClCompile>
@@ -200,6 +215,9 @@
       <AdditionalLibraryDirectories>$(VCPKG)\installed\x64-windows-static\lib;$(WXWIN)\lib\vc_x64_lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>opencv_core4.lib;opencv_imgcodecs4.lib;opencv_imgproc4.lib;opencv_highgui4.lib;opencv_videoio4.lib;opencv_features2d4.lib;opencv_calib3d4.lib;opencv_objdetect4.lib;opencv_dnn4.lib;boost_system-vc143-mt-x64-1_85.lib;boost_thread-vc143-mt-x64-1_85.lib;boost_chrono-vc143-mt-x64-1_85.lib;boost_filesystem-vc143-mt-x64-1_85.lib;boost_json-vc143-mt-x64-1_85.lib;libcurl.lib;minizip.lib;ws2_32.lib;wldap32.lib;Crypt32.lib;lz4.lib;Normaliz.lib;archive.lib;tesseract54.lib;openjp2.lib;gif.lib;leptonica-1.84.1.lib;libpng16.lib;libwebp.lib;libsharpyuv.lib;zlib.lib;bz2.lib;lzma.lib;zstd.lib;argon2.lib</AdditionalDependencies>
     </Link>
+    <ResourceCompile>
+      <AdditionalIncludeDirectories>$(WXWIN)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="core\app.cpp" />
@@ -225,8 +243,10 @@
   <ItemGroup>
     <ClInclude Include="core\app.hpp" />
     <ClInclude Include="core\data_manager\dataManager.hpp" />
+    <ClInclude Include="core\logs\logs.h" />
     <ClInclude Include="core\script_manager\scriptManager.hpp" />
     <ClInclude Include="core\script_manager\scriptPatterns.h" />
+    <ClInclude Include="core\version.h" />
     <ClInclude Include="debug\DebugWindow.hpp" />
     <ClInclude Include="enum\type_of_pick.h" />
     <ClInclude Include="gui\custom_elements\Button.hpp" />
@@ -434,13 +454,21 @@
     <ClInclude Include="gui\resources\headers\yunjin.h" />
     <ClInclude Include="gui\resources\headers\zhongli.h" />
     <ClInclude Include="gui\resources\resourceManager.hpp" />
+    <ClInclude Include="gui\resources\resource.h" />
     <ClInclude Include="gui\ui_colors.h" />
     <ClInclude Include="web\draft_cummunicator\draftCommunicator.hpp" />
+    <ClInclude Include="web\include\endpoints.h" />
     <ClInclude Include="web\server_communicator\serverCommunicator.hpp" />
     <ClInclude Include="web\web_socket\webSocket.hpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="gui\ui_consts.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="gui\resources\app.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="gui\resources\logo.ico" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

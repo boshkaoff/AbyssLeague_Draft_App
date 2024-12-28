@@ -719,8 +719,30 @@
     <ClInclude Include="gui\resources\headers\xinyan.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="core\version.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="gui\resources\resource.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="web\include\endpoints.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="core\logs\logs.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="gui\ui_consts.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="gui\resources\app.rc">
+      <Filter>Resource Files</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="gui\resources\logo.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
   </ItemGroup>
 </Project>

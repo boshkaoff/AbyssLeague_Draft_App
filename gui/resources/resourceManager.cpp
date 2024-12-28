@@ -208,6 +208,7 @@ wxBitmap ResourceManager::star_back;
 std::map<std::string, wxBitmap> ResourceManager::character_images;
 std::map<std::string, wxBitmap> ResourceManager::character_images_ico;
 std::map<std::string, wxBitmap> ResourceManager::element_images;
+std::vector<HANDLE> ResourceManager::fontHandlers;
 
 void ResourceManager::Initialize() {
     std::cout << "Started Initializing Images\n";
@@ -231,6 +232,8 @@ void ResourceManager::Initialize() {
 
     LoadAllCharSplashArts();
     LoadAllCharacterIcons();
+
+    SetFont();
 
     std::cout << "Done Initializing Images\n";
 }
@@ -465,8 +468,8 @@ void ResourceManager::LoadAllCharacterIcons() {
     LoadCharacterImageICO("Ningguang", UI_AvatarIcon_Ningguang_png, sizeof(UI_AvatarIcon_Ningguang_png));
     LoadCharacterImageICO("Noelle", UI_AvatarIcon_Noel_png, sizeof(UI_AvatarIcon_Noel_png));
     LoadCharacterImageICO("Ororon", UI_AvatarIcon_Olorun_png, sizeof(UI_AvatarIcon_Olorun_png));
-    LoadCharacterImageICO("Traveller", UI_AvatarIcon_PlayerBoy_png, sizeof(UI_AvatarIcon_PlayerBoy_png));
-    LoadCharacterImageICO("TravellerM", UI_AvatarIcon_PlayerGirl_png, sizeof(UI_AvatarIcon_PlayerGirl_png));
+    LoadCharacterImageICO("Traveler", UI_AvatarIcon_PlayerBoy_png, sizeof(UI_AvatarIcon_PlayerBoy_png));
+    LoadCharacterImageICO("TravelerM", UI_AvatarIcon_PlayerGirl_png, sizeof(UI_AvatarIcon_PlayerGirl_png));
     LoadCharacterImageICO("Jean", UI_AvatarIcon_Qin_png, sizeof(UI_AvatarIcon_Qin_png));
     LoadCharacterImageICO("Qiqi", UI_AvatarIcon_Qiqi_png, sizeof(UI_AvatarIcon_Qiqi_png));
     LoadCharacterImageICO("Razor", UI_AvatarIcon_Razor_png, sizeof(UI_AvatarIcon_Razor_png));
@@ -496,4 +499,54 @@ void ResourceManager::LoadAllCharacterIcons() {
     LoadCharacterImageICO("Yoimiya", UI_AvatarIcon_Yoimiya_png, sizeof(UI_AvatarIcon_Yoimiya_png));
     LoadCharacterImageICO("Yun Jin", UI_AvatarIcon_Yunjin_png, sizeof(UI_AvatarIcon_Yunjin_png));
     LoadCharacterImageICO("Zhongli", UI_AvatarIcon_Zhongli_png, sizeof(UI_AvatarIcon_Zhongli_png));
+}
+
+
+void ResourceManager::SetFont()
+{
+
+    struct FontResource
+    {
+        int resourceID;
+        const char* description;
+    } fonts[] = {
+        {IDR_FONT_THIN, "Thin"},
+        {IDR_FONT_REGULAR, "Regular"},
+        {IDR_FONT_BOLD, "Bold"},
+        {IDR_FONT_BLACK, "Black"},
+        {IDR_FONT_LIGHT, "Light"},
+        {IDR_FONT_MEDIUM, "Medium"},
+        {IDR_FONT_SEMIBOLD, "SemiBold"},
+        {IDR_FONT_EXTRABOLD, "ExtraBold"},
+        {IDR_FONT_EXTRALIGHT, "ExtraLight"}
+    };
+
+    for (const auto& font : fonts)
+    {
+        HRSRC hRes = FindResource(NULL, MAKEINTRESOURCE(font.resourceID), RT_RCDATA);
+        if (!hRes)
+        {
+            wxLogError("Error in find resource: %s", font.description);
+            continue;
+        }
+
+        HGLOBAL hMem = LoadResource(NULL, hRes);
+        if (!hMem) continue;
+
+        DWORD size = SizeofResource(NULL, hRes);
+        void* pFontData = LockResource(hMem);
+
+        DWORD numFonts = 0;
+        HANDLE fontHandle = AddFontMemResourceEx(pFontData, size, NULL, &numFonts);
+        if (fontHandle)
+        {
+            fontHandlers.push_back(fontHandle);
+            wxLogMessage("Font %s secc.", font.description);
+        }
+        else
+        {
+            wxLogError("Cant register font: %s", font.description);
+        }
+    }
+
 }

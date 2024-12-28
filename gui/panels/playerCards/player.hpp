@@ -9,8 +9,9 @@ class PlayerBadge
 public:
     PlayerBadge();
 
-    void Render(wxAutoBufferedPaintDC& dc, const wxPoint& position, const wxSize& size, const wxString& playerName);
+    void Render(wxGraphicsContext* gc, const wxPoint& position, const wxSize& size, const wxString& playerName);
     void SetActive(const bool active);
+    bool IsActive() { return m_active; }
 
 private:
 

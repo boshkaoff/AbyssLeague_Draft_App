@@ -14,16 +14,9 @@ PlayerBadge2::PlayerBadge2() : m_active(false)
 
 }
 
-void PlayerBadge2::Render(wxAutoBufferedPaintDC& dc, const wxPoint& position, const wxSize& size, const wxString& playerName)
+void PlayerBadge2::Render(wxGraphicsContext* gc, const wxPoint& position, const wxSize& size, const wxString& playerName)
 {
-    wxGraphicsRenderer* renderer = wxGraphicsRenderer::GetDirect2DRenderer();
-    if (!renderer)
-    {
-        renderer = wxGraphicsRenderer::GetGDIPlusRenderer();
-    }
-    wxGraphicsContext* gc = renderer->CreateContext(dc);
 
-    // Glow effect if active
     if (m_active)
     {
         const int numIterations = 20;  // Количество итераций для свечения
@@ -57,7 +50,7 @@ void PlayerBadge2::Render(wxAutoBufferedPaintDC& dc, const wxPoint& position, co
     gc->StrokePath(path);
 
     wxFont font(16, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_EXTRABOLD, false, wxT("Noto Sans JP"));
-    gc->SetFont(font, wxColour(255,255,255, 255));
+    gc->SetFont(font, wxColour(229, 231, 255, 255));
 
     wxDouble textWidth, textHeight;
     gc->GetTextExtent(playerName, &textWidth, &textHeight);
@@ -65,7 +58,6 @@ void PlayerBadge2::Render(wxAutoBufferedPaintDC& dc, const wxPoint& position, co
     int textY = position.y + (size.y - textHeight) / 2 + 4;
     gc->DrawText(playerName, textX, textY);
 
-    delete gc;
 }
 
 

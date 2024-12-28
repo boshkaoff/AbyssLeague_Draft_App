@@ -14,15 +14,8 @@ PlayerBadge::PlayerBadge() : m_active(false)
 
 }
 
-void PlayerBadge::Render(wxAutoBufferedPaintDC& dc, const wxPoint& position, const wxSize& size, const wxString& playerName)
+void PlayerBadge::Render(wxGraphicsContext* gc, const wxPoint& position, const wxSize& size, const wxString& playerName)
 {
-
-    wxGraphicsRenderer* renderer = wxGraphicsRenderer::GetDirect2DRenderer();
-    if (!renderer)
-    {
-        renderer = wxGraphicsRenderer::GetGDIPlusRenderer();
-    }
-    wxGraphicsContext* gc = renderer->CreateContext(dc);
 
     if (m_active)
     {
@@ -57,7 +50,7 @@ void PlayerBadge::Render(wxAutoBufferedPaintDC& dc, const wxPoint& position, con
     gc->StrokePath(path);
 
     wxFont font(16, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_EXTRABOLD, false, wxT("Noto Sans JP"));
-    gc->SetFont(font, wxColour(255, 255, 255, 255));
+    gc->SetFont(font, wxColour(229, 231, 255, 255));
 
     wxDouble textWidth, textHeight;
     gc->GetTextExtent(playerName, &textWidth, &textHeight);
@@ -65,7 +58,6 @@ void PlayerBadge::Render(wxAutoBufferedPaintDC& dc, const wxPoint& position, con
     int textY = position.y + (size.y - textHeight) / 2 + 4;
     gc->DrawText(playerName, textX, textY);
 
-    delete gc;
 }
 
 

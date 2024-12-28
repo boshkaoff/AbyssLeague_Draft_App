@@ -1,69 +1,59 @@
 ﻿#include "webSocket.hpp"
 
+#include <boost/beast/core.hpp>
+#include <boost/beast/ssl.hpp>
+#include <boost/beast/http.hpp>
+#include <boost/beast/version.hpp>
+#include <boost/beast.hpp>
+
 #include "../../core/script_manager/scriptManager.hpp"
 
+#include "../../gui/handler/ui_refresh.hpp"
+
+#include "../../core/logs/logs.h"
+
+#include "../include/endpoints.h"
+
 #ifdef DEBUG_MY_OWN
-const std::string LINK_TO_SERVER_CONST = "31.129.43.202";
+const std::string LINK_TO_SERVER_CONST = "api.abyssleague.cc";
 #else
-const std::string LINK_TO_SERVER_CONST = "31.129.43.202";
+const std::string LINK_TO_SERVER_CONST = "api.abyssleague.cc";
 #endif DEBUG_MY_OWN
-const std::string PORT_TO_SERVER_CONST = "80";
+const std::string PORT_TO_SERVER_CONST = "443";
 
 // Статические переменные
 bool WebSocketManager::is_websocket_connected = false;
 std::string WebSocketManager::LINK_TO_SERVER;
 std::string WebSocketManager::PORT_TO_SERVER;
 std::string WebSocketManager::session_token;
+
+boost::asio::ssl::context WebSocketManager::ctx = boost::asio::ssl::context(boost::asio::ssl::context::tlsv12_client);
 net::io_context WebSocketManager::ioc;
-std::shared_ptr<websocket::stream<tcp::socket>> WebSocketManager::ws;
+std::shared_ptr<websocket::stream<boost::asio::ssl::stream<tcp::socket>>> WebSocketManager::ws;
+
 boost::thread WebSocketManager::websocket_thread;
 boost::thread WebSocketManager::ping_thread;
 
-void WebSocketManager::Init(const std::string& token) {
+void WebSocketManager::Init(const std::string& token)
+{
+
     std::cout << "Initing websocket" << std::endl;
     WebSocketManager::LINK_TO_SERVER = LINK_TO_SERVER;
     WebSocketManager::PORT_TO_SERVER = PORT_TO_SERVER;
     session_token = token;
-    ws = std::make_shared<websocket::stream<tcp::socket>>(ioc);
+    ctx.set_verify_mode(boost::asio::ssl::verify_none);
+
+    ws = std::make_shared<websocket::stream<boost::asio::ssl::stream<tcp::socket>>>(ioc, ctx);
+
 }
 
 void WebSocketManager::startWebSocketConnection() {
     try {
-        std::cout << "Starting WebSocket connection\n";
-        tcp::resolver resolver(ioc);
 
-        std::cout << "Link to server cnst " << LINK_TO_SERVER_CONST << std::endl << "Link to PORT cnst " << PORT_TO_SERVER_CONST << std::endl;
-        std::cout << "Link to server " << LINK_TO_SERVER << std::endl << "Link to PORT " << PORT_TO_SERVER << std::endl;
-        auto const results = resolver.resolve(LINK_TO_SERVER_CONST, PORT_TO_SERVER_CONST);
-        if (results.empty()) {
-            std::cerr << "Error: no results from resolver\n";
+        if (!WebsocketConnect()) {
+            LOG_ERROR("Failed to establish WebSocket connection");
             return;
         }
-
-        boost::system::error_code ec;
-        auto ep = net::connect(ws->next_layer(), results, ec);
-        if (ec) {
-            std::cerr << "Connection failed: " << ec.message() << std::endl;
-            return;
-        }
-
-        std::cout << "TCP connection established\n";
-
-        std::cout << "Token for websocket: " << session_token << std::endl;
-        std::string token = session_token;
-        ws->set_option(websocket::stream_base::decorator([token](websocket::request_type& req) {
-            req.set(beast::http::field::authorization, token);
-            }));
-
-
-        ws->handshake(LINK_TO_SERVER_CONST, "/websocket/draft", ec);
-        if (ec) {
-            std::cerr << "Handshake failed: " << ec.message() << std::endl;
-            return;
-        }
-
-        std::cout << "WebSocket handshake complete\n";
-        is_websocket_connected = true;
 
         websocket_thread = boost::thread([]() {
             WebSocketManager::listenForMessages();
@@ -90,7 +80,11 @@ void WebSocketManager::startWebSocketConnection() {
     }
 }
 
-void WebSocketManager::stopWebSocket() {
+void WebSocketManager::stopWebSocket()
+{
+
+    is_websocket_connected = false;
+
     if (ws && ws->is_open()) {
         boost::system::error_code ec;
         ws->close(websocket::close_code::normal, ec);
@@ -99,6 +93,7 @@ void WebSocketManager::stopWebSocket() {
         }
         std::cout << "WebSocket connection closed\n";
     }
+
 }
 
 void WebSocketManager::sendMessage(const std::string& message) {
@@ -128,6 +123,91 @@ void WebSocketManager::sendPing() {
     }
 }
 
+bool WebSocketManager::Reconnect()
+{
+    int max_attempts = 5;
+    int attempt = 0;
+
+    while (attempt < max_attempts) {
+
+        stopWebSocket();
+
+        ws.reset();
+        ws = std::make_shared<websocket::stream<boost::asio::ssl::stream<tcp::socket>>>(ioc, ctx);
+
+        attempt++;
+        LOG_INFO(std::string("Reconnect attempt ") << attempt << std::string(" of ") << max_attempts);
+        try {
+            WebsocketConnect();
+            if (is_websocket_connected) {
+                LOG_INFO("Reconnected successfully");
+                return true;
+            }
+        }
+        catch (const std::exception& e) {
+            LOG_ERROR("Reconnect attempt failed: " << e.what());
+        }
+        std::this_thread::sleep_for(std::chrono::seconds(1));
+    }
+
+    return false;
+}
+
+bool WebSocketManager::WebsocketConnect()
+{
+    try {
+
+        tcp::resolver resolver(ioc);
+        auto const results = resolver.resolve(LINK_TO_SERVER_CONST, PORT_TO_SERVER_CONST);
+        if (results.empty()) {
+            std::cerr << "Error: no results from resolver\n";
+            return false;
+        }
+
+        boost::system::error_code ec;
+        // Установка TCP соединения
+        auto ep = boost::asio::connect(ws->next_layer().next_layer(), results, ec);
+        if (ec) {
+            std::cerr << "Connection failed: " << ec.message() << std::endl;
+            return false;
+        }
+
+        std::cout << "TCP connection established\n";
+
+        // Выполнение SSL handshake
+        ws->next_layer().handshake(boost::asio::ssl::stream_base::client, ec);
+        if (ec) {
+            std::cerr << "SSL handshake failed: " << ec.message() << std::endl;
+            return false;
+        }
+
+        std::cout << "SSL handshake complete\n";
+
+        // Установка токена авторизации
+        std::cout << "Token for websocket: " << session_token << std::endl;
+        std::string token = session_token;
+        ws->set_option(websocket::stream_base::decorator([token](websocket::request_type& req) {
+            req.set(beast::http::field::authorization, token);
+            }));
+
+        // Выполнение WebSocket handshake
+        ws->handshake(LINK_TO_SERVER_CONST, ENDPOINT_WEBSOCKET_CONNECT, ec);
+        if (ec) {
+            std::cerr << "WebSocket handshake failed: " << ec.message() << std::endl;
+            return false;
+        }
+
+        std::cout << "WebSocket handshake complete\n";
+        is_websocket_connected = true;
+
+        return true;
+    }
+    catch (const std::exception& e) {
+        std::cerr << "Error in WebSocket: " << e.what() << std::endl;
+        return false;
+    }
+}
+
 void WebSocketManager::listenForMessages() {
     beast::flat_buffer buffer;
     boost::system::error_code ec;
@@ -137,14 +217,24 @@ void WebSocketManager::listenForMessages() {
         ws->read(buffer, ec);
 
         if (ec == websocket::error::closed) {
-            std::cout << "WebSocket closed by peer\n";
+            LOG_ERROR("WebSocket closed by peer. Attempting to reconnect...");
             is_websocket_connected = false;
-            break;
+            if (!Reconnect()) {
+                LOG_ERROR("Failed to reconnect. Exiting listener");
+                std::exit(0);
+                break;
+            }
+            continue;
         }
         else if (ec) {
-            std::cerr << "WebSocket error: " << ec.message() << "\n";
+            LOG_ERROR(std::string("WebSocket error: ") + ec.message());
             is_websocket_connected = false;
-            break;
+            if (!Reconnect()) {
+                LOG_ERROR("Failed to reconnect. Exiting listener");
+                std::exit(0);
+                break;
+            }
+            continue;
         }
 
         // Преобразование буфера в строку
@@ -167,20 +257,32 @@ void WebSocketManager::listenForMessages() {
 void WebSocketManager::handleType(const nlohmann::json& json_)
 {
     if (json_["type"] == "match") {
-        handleMatchSubtype(json_);
+        handleMatchType(json_);
     }
     else {
         std::cout << "There is no type\nReceived message from server: " << json_.dump() << "\n";
     }
 }
 
-void WebSocketManager::handleMatchSubtype(const nlohmann::json& json_) {
+void WebSocketManager::handleMatchType(const nlohmann::json& json_) {
     if (json_["subtype"] == "draft") {
-        handleEnemyPick(json_);
-        std::cout << "Handling opponent pick" << json_["character"].get<std::string>() << std::endl;
+        handleDraftSubType(json_);
     }
     else if (json_["subtype"] == "banned_character") {
-        handleEnemyBan(json_);
+        handleEnemyPick(json_);
+    }
+    else {
+        std::cout << "There is no message\nReceived message from server: " << json_.dump() << "\n";
+    }
+}
+
+void WebSocketManager::handleDraftSubType(const nlohmann::json& json_)
+{
+    if (json_["message"] == "draft prepared") {
+        handleDraftPrepare(json_);
+    }
+    else if (json_["message"] == "opponent picked character") {
+        handleEnemyPick(json_);
     }
     else {
         std::cout << "There is no message\nReceived message from server: " << json_.dump() << "\n";
@@ -192,8 +294,7 @@ void WebSocketManager::handleEnemyPick(const nlohmann::json& json_)
     ScriptManager::EnemyPick(json_["character"].get<std::string>());
 }
 
-void WebSocketManager::handleEnemyBan(const nlohmann::json& json_)
+void WebSocketManager::handleDraftPrepare(const nlohmann::json& json_)
 {
-    ScriptManager::EnemyPick(json_["character"].get<std::string>());
+    RefreshUI::RefreshPanel(al_id_panel::MAIN_PANEL, al_id::MAIN_PANEL_DRAFT_PREPARED);
 }
-

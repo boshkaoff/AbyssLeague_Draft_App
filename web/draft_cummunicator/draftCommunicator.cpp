@@ -4,6 +4,10 @@
 
 #include "../server_communicator/serverCommunicator.hpp"
 
+#include "../include/endpoints.h"
+
+#include "../../core/logs/logs.h"
+
 using json = nlohmann::json;
 
 std::string DraftCommunicator::jwt = "null";
@@ -64,4 +68,28 @@ bool DraftCommunicator::SendPick(std::string& char_name, TypeOfPick type) {
             std::cerr << "Request timeout. No response from server.\n";
             return false;
         }
+}
+
+
+bool DraftCommunicator::SendPing()
+{
+
+    ServerCommunicator communicator;
+
+    std::string response = communicator.send_get_request_with_token(
+        LINK_TO_SERVER, PORT_TO_SERVER, ENDPOINT_DRAFT_PING, jwt);
+
+    try {
+        auto response_json = nlohmann::json::parse(response);
+        if (response_json["message"] != "success") {
+            LOG_INFO("Characters sent successfully. Server responded with success");
+            return false;
+        }
+    }
+    catch (const nlohmann::json::exception& e) {
+        LOG_ERROR("Failed to parse server response: " << e.what());
+        return false;
+    }
+
+    return true;
 }

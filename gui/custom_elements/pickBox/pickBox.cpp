@@ -30,27 +30,24 @@ void PickBox::SetCharacterBitmap(const std::string& name)
     m_name_of_char = name;
 }
 
-void PickBox::Render(wxAutoBufferedPaintDC& dc,const wxPoint& position, const wxSize& size)
+void PickBox::Render(wxGraphicsContext* gc,const wxPoint& position, const wxSize& size)
 {
     if (m_state == PickBoxState::Inactive) {
-        RenderInactiveState(dc, position, size);
+        RenderInactiveState(gc, position, size);
     }
     else if (m_state == PickBoxState::Active && !m_is_ban) {
-        RenderActiveState(dc, position, size);
+        RenderActiveState(gc, position, size);
     }
     else if (m_state == PickBoxState::Active && m_is_ban) {
-        RenderBanActiveState(dc, position, size);
+        RenderBanActiveState(gc, position, size);
     }
     else if (m_state == PickBoxState::Action) {
-        RenderActionState(dc, position, size);
+        RenderActionState(gc, position, size);
     }
 }
 
-void PickBox::RenderInactiveState(wxAutoBufferedPaintDC& dc, const wxPoint& position, const wxSize& size)
+void PickBox::RenderInactiveState(wxGraphicsContext* gc, const wxPoint& position, const wxSize& size)
 {
-    wxGraphicsContext* gc = wxGraphicsContext::Create(dc);
-    if (!gc)
-        return;
 
     // Рендерим закругленный прямоугольник для неактивного состояния
     gc->SetBrush(wxBrush(wxColour(19, 21, 27)));  // Светло-серый цвет
@@ -66,14 +63,10 @@ void PickBox::RenderInactiveState(wxAutoBufferedPaintDC& dc, const wxPoint& posi
     int starY = position.y + (size.y - starSize) / 2;
     gc->DrawBitmap(m_starBitmap, starX+1, starY, starSize, starSize);
 
-    delete gc;
 }
 
-void PickBox::RenderActiveState(wxAutoBufferedPaintDC& dc, const wxPoint& position, const wxSize& size)
+void PickBox::RenderActiveState(wxGraphicsContext* gc, const wxPoint& position, const wxSize& size)
 {
-    wxGraphicsContext* gc = wxGraphicsContext::Create(dc);
-    if (!gc)
-        return;
 
     // Рендерим закругленный прямоугольник для активного состояния
     gc->SetBrush(wxBrush(wxColour(19, 21, 27)));  // Светло-серый цвет
@@ -116,21 +109,16 @@ void PickBox::RenderActiveState(wxAutoBufferedPaintDC& dc, const wxPoint& positi
             wxLogError("Шрифт Noto Sans JP не найден или не поддерживается.");
             return;
         }
-        dc.SetFont(font);
+        gc->SetFont(font, wxColour(255, 255, 255));  
 
-        // Устанавливаем цвет текста
-        dc.SetTextForeground(*wxWHITE);
-
-        // Получаем размер текста
         wxString text = std::to_string(m_consts);
-        wxSize textSize = dc.GetTextExtent(text);
+        wxDouble textWidth, textHeight;
+        gc->GetTextExtent(text, &textWidth, &textHeight);
 
-        // Вычисляем позиции текста для центрирования
-        int centeredX = x_pos_const + (size_of_const_box - textSize.GetWidth()) / 2;
-        int centeredY = y_pos_const + (size_of_const_box - textSize.GetHeight()) / 2;
+        int centeredX = x_pos_const + (size_of_const_box - textWidth) / 2;
+        int centeredY = y_pos_const + (size_of_const_box - textHeight) / 2;
 
-        // Рисуем текст
-        dc.DrawText(text, centeredX, centeredY);
+        gc->DrawText(text, centeredX, centeredY);
     }
 
     gc->SetBrush(wxBrush(wxColour(0, 0, 0, 0)));
@@ -145,11 +133,8 @@ void PickBox::RenderActiveState(wxAutoBufferedPaintDC& dc, const wxPoint& positi
     gc->ResetClip();
 }
 
-void PickBox::RenderBanActiveState(wxAutoBufferedPaintDC& dc, const wxPoint& position, const wxSize& size)
+void PickBox::RenderBanActiveState(wxGraphicsContext* gc, const wxPoint& position, const wxSize& size)
 {
-    wxGraphicsContext* gc = wxGraphicsContext::Create(dc);
-    if (!gc)
-        return;
 
     // Рендерим закругленный прямоугольник для активного состояния
     gc->SetBrush(wxBrush(wxColour(19, 21, 27)));  // Светло-серый цвет
@@ -194,21 +179,16 @@ void PickBox::RenderBanActiveState(wxAutoBufferedPaintDC& dc, const wxPoint& pos
             wxLogError("Шрифт Noto Sans JP не найден или не поддерживается.");
             return;
         }
-        dc.SetFont(font);
+        gc->SetFont(font, wxColour(255, 255, 255));
 
-        // Устанавливаем цвет текста
-        dc.SetTextForeground(*wxWHITE);
-
-        // Получаем размер текста
         wxString text = std::to_string(m_consts);
-        wxSize textSize = dc.GetTextExtent(text);
+        wxDouble textWidth, textHeight;
+        gc->GetTextExtent(text, &textWidth, &textHeight);
 
-        // Вычисляем позиции текста для центрирования
-        int centeredX = x_pos_const + (size_of_const_box - textSize.GetWidth()) / 2;
-        int centeredY = y_pos_const + (size_of_const_box - textSize.GetHeight()) / 2;
+        int centeredX = x_pos_const + (size_of_const_box - textWidth) / 2;
+        int centeredY = y_pos_const + (size_of_const_box - textHeight) / 2;
 
-        // Рисуем текст
-        dc.DrawText(text, centeredX, centeredY);
+        gc->DrawText(text, centeredX, centeredY);
     }
 
     gc->SetBrush(wxBrush(wxColour(0, 0, 0, 0)));
@@ -223,11 +203,8 @@ void PickBox::RenderBanActiveState(wxAutoBufferedPaintDC& dc, const wxPoint& pos
     gc->ResetClip();
 }
 
-void PickBox::RenderActionState(wxAutoBufferedPaintDC& dc, const wxPoint& position, const wxSize& size)
+void PickBox::RenderActionState(wxGraphicsContext* gc, const wxPoint& position, const wxSize& size)
 {
-    wxGraphicsContext* gc = wxGraphicsContext::Create(dc);
-    if (!gc)
-        return;
 
     wxGraphicsPath path = gc->CreatePath();
 
@@ -263,6 +240,4 @@ void PickBox::RenderActionState(wxAutoBufferedPaintDC& dc, const wxPoint& positi
     int starX = position.x + (size.x - starSize) / 2;
     int starY = position.y + (size.y - starSize) / 2;
     gc->DrawBitmap(m_starBitmap, starX + 1, starY, starSize, starSize);
-
-    delete gc;
 }

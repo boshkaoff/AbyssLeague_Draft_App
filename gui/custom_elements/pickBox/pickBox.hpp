@@ -18,7 +18,7 @@ public:
 
     void SetState(PickBoxState state);        
     void SetCharacterBitmap(const std::string& name);
-    void Render(wxAutoBufferedPaintDC& dc, const wxPoint& position, const wxSize& size);
+    void Render(wxGraphicsContext* gc, const wxPoint& position, const wxSize& size);
     void SetConstalations(const int consts) { m_consts = consts; };
     void IsBan() { m_is_ban = true; }
     void IsRight() { m_is_right = true; }
@@ -26,11 +26,10 @@ public:
     PickBoxState getState() { return m_state; }
 
 private:
-    void RenderInactiveState(wxAutoBufferedPaintDC& dc, const wxPoint& position, const wxSize& size);
-    void RenderActiveState(wxAutoBufferedPaintDC& dc, const wxPoint& position, const wxSize& size);
-    void RenderBanActiveState(wxAutoBufferedPaintDC& dc, const wxPoint& position, const wxSize& size);
-
-    void RenderActionState(wxAutoBufferedPaintDC& dc, const wxPoint& position, const wxSize& size);
+    void RenderInactiveState(wxGraphicsContext* gc, const wxPoint& position, const wxSize& size);
+    void RenderActiveState(wxGraphicsContext* gc, const wxPoint& position, const wxSize& size);
+    void RenderBanActiveState(wxGraphicsContext* gc, const wxPoint& position, const wxSize& size);
+    void RenderActionState(wxGraphicsContext* gc, const wxPoint& position, const wxSize& size);
 
     bool m_is_right;
     bool m_is_ban;

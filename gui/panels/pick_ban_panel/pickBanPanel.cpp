@@ -141,6 +141,11 @@ void PickBanPanel::UpdateCharBoxes()
             continue;
         }
 
+        // Проверяем, соответствует ли игрок фильтру игрока
+        if (m_currentPlayerFilter != -2 && !box.GetOwner(m_currentPlayerFilter)) {
+            continue;
+        }
+
         // Устанавливаем позицию для текущего `CharBox`
         box.SetInactive();
         box.SetPosition(wxPoint(xPos, yPos));

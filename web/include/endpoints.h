@@ -57,6 +57,6 @@
 #define ENDPOINT_MATCH_INFO API_BASE "/match/info"
 
 // Websocket-related endpoints
-#define ENDPOINT_WEBSOCKET_CONNECT "/api/websocket/client"
+#define ENDPOINT_WEBSOCKET_CONNECT "/api/websocket/draft"
 
 #endif

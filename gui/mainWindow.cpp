@@ -46,61 +46,53 @@ void MainFrame::InitPanels()
     mainPanel->Bind(wxEVT_MOTION, &MainFrame::OnMouseMove, this);
 }
 
+void MainFrame::OnLeftDown(wxMouseEvent& event)
+{
 
-void MainFrame::OnLeftDown(wxMouseEvent& event) {
-    wxSize size = GetClientSize();
     wxPoint pos = event.GetPosition();
-    if (pos.x >= size.GetWidth() - 20 && pos.y >= size.GetHeight() - 20) {
-        //isResizing = true;
-        //lastMousePosition = ClientToScreen(event.GetPosition());
-        //CaptureMouse();
-    }
-    else {
+    if (pos.y <= 60)
+    {
         isDragging = true;
-        lastMousePosition = ClientToScreen(event.GetPosition());
+        lastMousePosition = ClientToScreen(pos);
         CaptureMouse();
-        event.Skip();
     }
-    event.Skip();
+
 }
 
-void MainFrame::OnLeftUp(wxMouseEvent& event) {
-    if (isDragging || isResizing) {
+void MainFrame::OnLeftUp(wxMouseEvent& event) 
+{
+
+    if (isDragging)
+    {
         isDragging = false;
-        isResizing = false;
-        if (HasCapture()) {
+        if (HasCapture())
+        {
             ReleaseMouse();
         }
     }
-    event.Skip();
+    else {
+        event.Skip();
+    }
+
 }
 
 
 void MainFrame::OnMouseMove(wxMouseEvent& event)
 {
-    wxSize size = GetClientSize();
-    wxPoint pos = event.GetPosition();
 
-    bool isInTopArea = pos.y <= 60;
-    if (isResizing && event.LeftIsDown()) {
-        //wxPoint screenPos = ClientToScreen(pos);
-        //wxSize newSize = wxSize(screenPos.x - GetPosition().x, screenPos.y - GetPosition().y);
-        //SetSize(newSize);  // Изменяем размер окна
-        //SetCustomShape();  // Обновляем форму окна
-        //// Проверка на минимальные размеры
-        //if (newSize.GetWidth() >= 1280 && newSize.GetHeight() >= 720) {
-        //    SetSize(newSize);  // Изменяем размер окна
-        //}
-    }
-    else if (isDragging && event.LeftIsDown() && isInTopArea) {
+    if (isDragging && event.LeftIsDown())
+    {
         wxPoint currentPosition = ClientToScreen(event.GetPosition());
         wxPoint delta = currentPosition - lastMousePosition;
         wxPoint newPosition = GetPosition() + delta;
+
         Move(newPosition);
         lastMousePosition = currentPosition;
     }
-
-    event.Skip();
+    else
+    {
+        event.Skip();
+    }
 }
 
 void MainFrame::OnSize(wxSizeEvent& event)

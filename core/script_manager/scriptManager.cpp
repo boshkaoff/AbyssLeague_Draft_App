@@ -1,5 +1,7 @@
 ﻿#include "scriptManager.hpp"
 
+#include <thread>
+
 #include "wx/wx.h"
 
 #include "../data_manager/dataManager.hpp"
@@ -7,6 +9,8 @@
 #include "../../gui/methods_id.h"
 
 #include "../../web/draft_cummunicator/draftCommunicator.hpp"
+
+#include "../../gui/handler/ui_refresh.hpp"
 
 bool ScriptManager::pick_action = false;
 int ScriptManager::player_ban_ui_queue = 0;
@@ -46,7 +50,6 @@ bool ScriptManager::Pick(const std::string& character) {
         return false;
     }
 
-    // Проверка, можем ли мы сделать ход
     if (!pick_action || current_pick_queue >= current_pick_pattern.size() || !current_pick_pattern[current_pick_queue].first) {
         std::cerr << "It's not our turn to pick or ban.\n";
         return false;
@@ -67,10 +70,14 @@ bool ScriptManager::Pick(const std::string& character) {
     
 #ifndef DEBUG_MY_OWN
 
-    if (!DraftCommunicator::SendPick(char_name, action.second)) {
-        std::cout << "Error while pick" << std::endl;
-        return false;
-    }
+    std::thread([char_name, action]() {
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(400));
+        if (!DraftCommunicator::SendPick(char_name, action.second)) {
+            // do some shit staff
+        }
+
+    }).detach();
 
 #endif
 
@@ -99,14 +106,7 @@ bool ScriptManager::EnemyPick(const std::string& character) {
         DraftDataManager::setPlayerBan(2, character);
     }
 
-    wxWindow* panel = wxWindow::FindWindowById(al_id_panel::MAIN_PANEL);
-    std::cout << "Panel trying found" << std::endl;
-    if (panel)
-    {
-        std::cout << "Panel Refreshing trying almost" << std::endl;
-        wxCommandEvent buttonEvent(wxEVT_COMMAND_BUTTON_CLICKED, al_id::MAIN_PANEL_ENEMY_PICK_ACCEPT);
-        wxPostEvent(panel, buttonEvent);
-    }
+    RefreshUI::RefreshPanel(al_id_panel::MAIN_PANEL, al_id::MAIN_PANEL_ENEMY_PICK_ACCEPT);
 
     return true;
 }

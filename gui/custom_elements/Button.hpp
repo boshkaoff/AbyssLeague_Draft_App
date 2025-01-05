@@ -10,6 +10,7 @@ public:
 
     void StartAnimation();
     void CloseAnimation();
+    void EnableButton();
     void SetLabel(const wxString& label);
     wxString GetLabel() const;
     void SetFontStyle(const wxFontWeight fontWeight);
@@ -20,15 +21,21 @@ public:
     void ForSpecial();
     void NoFades();
     void SetStroke(const wxColour strokeColor);
+    void SetReenable() { is_reenable = true; }
 
 private:
     void OnPaint(wxPaintEvent& event);
     void OnMouseEnter(wxMouseEvent& event);
     void OnMouseLeave(wxMouseEvent& event);
     void OnMouseClick(wxMouseEvent& event);
+    void OnReenableTimer(wxTimerEvent& event);
     void OnTimer(wxTimerEvent& event);
 
     wxTimer m_timer;
+
+    bool is_reenable;
+    wxTimer m_reenableTimer;
+
     int t_alpha;
 
     int m_alpha;

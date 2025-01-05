@@ -4,19 +4,27 @@
 #include "wx/graphics.h"
 #include <wx/overlay.h>
 
+// Добавляем уникальный идентификатор для таймера
+enum {
+    ID_MAIN_TIMER = 22220,
+    ID_REENABLE_TIMER = 22221
+    // Другие идентификаторы
+};
+
 wxBEGIN_EVENT_TABLE(CustomButton, wxWindow) // Заменили wxPanel на wxWindow
 EVT_PAINT(CustomButton::OnPaint)
 EVT_ENTER_WINDOW(CustomButton::OnMouseEnter)
 EVT_LEAVE_WINDOW(CustomButton::OnMouseLeave)
 EVT_LEFT_DOWN(CustomButton::OnMouseClick)
 EVT_LEFT_UP(CustomButton::OnMouseClick)
-EVT_TIMER(wxID_ANY, CustomButton::OnTimer)
+EVT_TIMER(ID_MAIN_TIMER, CustomButton::OnTimer)
+EVT_TIMER(ID_REENABLE_TIMER, CustomButton::OnReenableTimer)
 wxEND_EVENT_TABLE()
 
 CustomButton::CustomButton(wxWindow* parent, wxWindowID id, const wxString& label, const wxPoint& pos, const wxSize& size, const wxColour& buttonColor, const wxColour& textColor, const int fontSize, const wxColour& shitColor)
     : wxWindow(parent, id, pos, size, wxBORDER_NONE | wxFRAME_SHAPED), // Используем wxWindow
     label(label), isHovered(false),
-    isPressed(false), shitColor(shitColor), t_alpha(0), isSpecial(false)
+    isPressed(false), shitColor(shitColor), t_alpha(0), isSpecial(false), is_reenable(false)
 {
     this->buttonColor = buttonColor;
     this->textColor = textColor;
@@ -25,7 +33,9 @@ CustomButton::CustomButton(wxWindow* parent, wxWindowID id, const wxString& labe
     SetBackgroundStyle(wxBG_STYLE_PAINT); // Включаем поддержку двойной буферизации
 
     isFade = true;
-    m_timer.SetOwner(this);
+    m_timer.SetOwner(this, ID_MAIN_TIMER);
+
+    m_reenableTimer.SetOwner(this, ID_REENABLE_TIMER);
 }
 
 void CustomButton::FadeIn()
@@ -215,12 +225,16 @@ void CustomButton::OnMouseLeave(wxMouseEvent& event)
 
 void CustomButton::OnMouseClick(wxMouseEvent& event)
 {
+    if (!this->IsEnabled())
+        return;
+
     if (event.LeftDown())
     {
         if (!isPressed)
         {
             isPressed = true;
             Refresh();
+
         }
     }
     else if (event.LeftUp())
@@ -232,6 +246,11 @@ void CustomButton::OnMouseClick(wxMouseEvent& event)
 
             wxCommandEvent clickEvent(wxEVT_BUTTON, GetId());
             wxPostEvent(GetParent(), clickEvent);
+
+            if (is_reenable) {
+                this->Disable();
+                m_reenableTimer.Start(500, wxTIMER_ONE_SHOT); // Таймер на 2 секунды
+            }
         }
     }
     event.Skip();
@@ -300,4 +319,20 @@ void CustomButton::CloseAnimation()
     startTime = wxGetLocalTimeMillis();
     duration = 1; // Продолжительность анимации в миллисекундах
     m_timer.Start(2); // Запуск таймера с интервалом 20 мс
+}
+
+void CustomButton::EnableButton()
+{
+    if (!this->IsEnabled())
+    {
+        this->Enable();
+        Refresh();
+    }
+}
+
+
+void CustomButton::OnReenableTimer(wxTimerEvent& event)
+{
+    this->Enable();
+    Refresh(); // Обновляем внешний вид кнопки
 }

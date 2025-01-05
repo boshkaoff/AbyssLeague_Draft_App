@@ -35,7 +35,7 @@ MainPanel::MainPanel(wxWindow* parent)
     SetBackgroundStyle(wxBG_STYLE_PAINT);
     SetBackgroundColour(al_colors::BACKGROUND_COLOR);
     InitUI();
-    m_started = false; m_sendPing = false;
+    m_started = false; m_sendPing = false; m_draftEnded = false;
     SetDoubleBuffered(true);
     UpdateActivePlayers();
     UpdateActivePickBox();
@@ -62,9 +62,19 @@ void MainPanel::InitUI()
     pick_ban_panel = new PickBanPanel(this);
     pick_ban_panel->Hide();
 
-    confirm_action = new CustomButton(this, wxID_ANY, "Confirm", wxPoint(300, 100), wxSize(117, 33), wxColour(48, 49, 71), wxColour(229, 231, 255), 11, wxColour(19, 21, 27));
-    Connect(confirm_action->GetId(), wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(MainPanel::OnConfirmAction));
+    confirm_action = new CustomButton(
+        this,
+        wxID_ANY,
+        "Confirm",
+        wxPoint(1250, 135),
+        wxSize(117, 33),
+        wxColour(48, 49, 71),
+        wxColour(229, 231, 255),
+        11, wxColour(19, 21, 27)
+    );
     confirm_action->Hide();
+    confirm_action->SetReenable();
+    Connect(confirm_action->GetId(), wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(MainPanel::OnConfirmAction));
 
     int btnWidth = 117;
     int btnHeight = 33;
@@ -175,6 +185,20 @@ void MainPanel::OnPaint(wxPaintEvent& event)
     }
     wxGraphicsContext* gc = renderer->CreateContext(dc);
 
+    gc->SetInterpolationQuality(wxINTERPOLATION_BEST);
+
+    wxSize size = GetSize();
+    double width = size.GetWidth();
+    double height = size.GetHeight();
+    double radius = 20;
+
+    gc->SetBrush(wxBrush(al_colors::BACKGROUND_COLOR));
+    gc->DrawRoundedRectangle(0, 0, width, height, radius);
+
+    gc->DrawRectangle(0, 0, 237, height);
+    gc->DrawRectangle(width - 235, 0, 237, height);
+
+ 
     if (!m_started && m_sendPing) {
         wxFont font(28, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false, "Noto Sans JP");
         gc->SetFont(font, wxColour(229, 231, 255, 255));
@@ -195,29 +219,39 @@ void MainPanel::OnPaint(wxPaintEvent& event)
         return;
     }
     else if (!m_started) {
+        delete gc;
         return;
     }
-
-    gc->SetInterpolationQuality(wxINTERPOLATION_BEST);
-
-    wxSize size = GetSize();
-    double width = size.GetWidth();
-    double height = size.GetHeight();
-    double radius = 20;
-
-    gc->SetBrush(wxBrush(al_colors::BACKGROUND_COLOR));
-    gc->DrawRoundedRectangle(0, 0, width, height, radius);
 
     if (background_bitmap.IsOk())
     {
         gc->DrawBitmap(background_bitmap, 0, 11, width, height);
     }
 
-    gc->DrawRectangle(0, 0, 237, height);
-    gc->DrawRectangle(width - 235, 0, 237, height);
+    if (m_draftEnded) {
+        wxFont font(28, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false, "Noto Sans JP");
+        gc->SetFont(font, wxColour(229, 231, 255, 255));
+
+        wxSize panelSize = GetClientSize();
+
+        wxString text = "Draft ended";
+
+        double textWidth, textHeight;
+        gc->GetTextExtent(text, &textWidth, &textHeight);
+
+        double posX = (panelSize.GetWidth() - textWidth) / 2.0;
+        double posY = (panelSize.GetHeight() - textHeight) / 2.0;
+
+        gc->DrawText(text, posX, posY);
+    }
+
+
 
     player_one->Render(gc, wxPoint(-10, -10), wxSize(280, 54), DraftDataManager::getNickname(1));
     player_two->Render(gc, wxPoint(width - 270, -10), wxSize(280, 54), DraftDataManager::getNickname(2));
+
+    gc->SetBrush(wxBrush(wxColour(19, 21, 27)));
+    gc->DrawRoundedRectangle(240, 125, 1000, 50, 10);
 
     for (auto el_b : section_buttons)
     {
@@ -286,9 +320,15 @@ void MainPanel::OnConfirmAction(wxCommandEvent& event)
     std::string char_name = pick_ban_panel->ConfirmSelection();
     if (char_name.empty()) { return; }
 
-    if (!ScriptManager::Pick(char_name)) { return; }
-
     bool isSecondPick = (DraftDataManager::getTypeOfDraft() == "second_pick");
+
+    int playerEstimatedTime = isSecondPick ? m_timerPanel->GetPlayer2Time() : m_timerPanel->GetPlayer1Time();
+
+    if (playerEstimatedTime < 1) {
+        return;
+    }
+
+    if (!ScriptManager::Pick(char_name)) { return; }
 
     if (type_of_pick == TypeOfPick::Ban) {
         auto& targetVector = isSecondPick ? enemy_box_ban_vector : player_box_ban_vector;
@@ -317,6 +357,9 @@ void MainPanel::OnConfirmAction(wxCommandEvent& event)
 
 void MainPanel::OnReadyButton(wxCommandEvent& event)
 {
+
+#ifndef DEBUG_MY_OWN
+
     std::thread([this]() 
         {
             if (DraftCommunicator::SendPing()) {
@@ -326,6 +369,12 @@ void MainPanel::OnReadyButton(wxCommandEvent& event)
                 //std::exit(1);
             }
         }).detach();
+
+#else
+
+    DraftPrepared(event);
+
+#endif
 
     m_sendPing = true;
     ready_button->Hide();
@@ -392,6 +441,13 @@ void MainPanel::DraftPrepared(wxCommandEvent& event)
 
 }
 
+void MainPanel::DraftEnded()
+{
+    pick_ban_panel->Hide();
+    confirm_action->Hide();
+    m_timerPanel->Hide();
+}
+
 
 void MainPanel::OnMinimizeButton(wxCommandEvent& event)
 {
@@ -418,28 +474,41 @@ void MainPanel::OnMouseLeftDown(wxMouseEvent& event)
         int group_id = button->OnMouseDown(mousePos);
         if (group_id >= 0) {
             if (active_element_group == group_id) {
-                active_element_group = -1;  // Сброс фильтра
-                button->OnMouseDown(wxPoint(0, 0));
+                active_element_group = -1;  
+                button->SetPressed(false);
                 SetActiveGroup(active_element_group, active_player_group);
             }
             else {
-                active_element_group = group_id;  // Устанавливаем новый фильтр
+
+                for (auto& btn2 : section_buttons) {
+                    btn2->SetPressed(false);
+                }
+
+                active_element_group = group_id;  
+                button->SetPressed(true);
+
                 SetActiveGroup(active_element_group, active_player_group);
             }
         }
     }
 
-    // Обработка кнопок игроков
     for (auto& button : player_section_buttons) {
         int player_id = button->OnMouseDown(mousePos);
         if (player_id >= 0) {
             if (active_player_group == player_id) {
                 active_player_group = -1;  // Сброс фильтра
-                button->OnMouseDown(wxPoint(0, 0));
+                button->SetPressed(false);
                 SetActiveGroup(active_element_group, active_player_group);
             }
             else {
-                active_player_group = player_id;  // Устанавливаем новый фильтр
+
+                for (auto& btn2 : player_section_buttons) {
+                    btn2->SetPressed(false);
+                }
+
+                active_player_group = player_id;  
+                button->SetPressed(true);
+
                 SetActiveGroup(active_element_group, active_player_group);
             }
         }
@@ -498,7 +567,6 @@ void MainPanel::SetActiveGroup(int group_id, int player_id)
     Refresh();
 }
 
-
 void MainPanel::UpdateActivePlayers()
 {
     bool isSecondPick = (DraftDataManager::getTypeOfDraft() == "second_pick");
@@ -550,7 +618,9 @@ void MainPanel::UpdateActivePlayers()
 void MainPanel::UpdateActivePickBox()
 {
     if (ScriptManager::isDraftComplete()) {
-        std::cerr << "Draft is complete. No active pick box to update." << std::endl;
+        m_draftEnded = true;
+        DraftEnded();
+        Refresh();
         return;
     }
 

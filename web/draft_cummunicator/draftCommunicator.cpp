@@ -17,7 +17,7 @@ void DraftCommunicator::Init(std::string jwt)
     DraftCommunicator::jwt = jwt;
 }
 
-bool DraftCommunicator::SendPick(std::string& char_name, TypeOfPick type) {
+bool DraftCommunicator::SendPick(const std::string& char_name, TypeOfPick type) {
     
     ServerCommunicator communicator;
 

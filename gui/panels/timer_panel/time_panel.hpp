@@ -27,6 +27,9 @@ public:
     void SetPlayer1Active(bool active);
     void SetPlayer2Active(bool active);
 
+    int GetPlayer1Time() { return m_player1TimeLeft; }
+    int GetPlayer2Time() { return m_player2TimeLeft; }
+
 private:
     // Обработчики
     void OnPaint(wxPaintEvent& event);

@@ -16,7 +16,7 @@ class DraftCommunicator {
 public:
 
     static void Init(std::string jwt);
-    static bool SendPick(std::string& char_name, TypeOfPick type);
+    static bool SendPick(const std::string& char_name, TypeOfPick type);
     static bool SendPing();
 
 private:

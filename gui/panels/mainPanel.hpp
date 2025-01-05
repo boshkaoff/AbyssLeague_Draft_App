@@ -62,9 +62,11 @@ private:
 
     void EnemyPickAccept(wxCommandEvent& event);
     void DraftPrepared(wxCommandEvent& event);
+    void DraftEnded();
 
     bool m_started;
     bool m_sendPing;
+    bool m_draftEnded;
     int active_group = -2;
     int active_element_group = -2;
     int active_player_group = -2;

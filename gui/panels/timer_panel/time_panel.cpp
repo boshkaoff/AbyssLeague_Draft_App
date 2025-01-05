@@ -82,6 +82,7 @@ void TimerPanel::OnTimerPlayer1(wxTimerEvent& event)
     }
     else
     {
+        // SendRandomPick 
         m_player1Timer.Stop();
     }
 }
@@ -95,6 +96,7 @@ void TimerPanel::OnTimerPlayer2(wxTimerEvent& event)
     }
     else
     {
+        // SendRandomPick
         m_player2Timer.Stop();
     }
 }
@@ -124,7 +126,6 @@ void TimerPanel::OnPaint(wxPaintEvent& event)
     gc->SetPen(wxPen(*wxBLACK, 2));
     gc->DrawRoundedRectangle(x, y, timerRectWidth, timerRectHeight, radius);
 
-    // Если Player1 активен или Player2 активен, можно рисовать глоу
     if (m_player1Active || m_player2Active)
     {
         // Пример глоу
@@ -133,9 +134,9 @@ void TimerPanel::OnPaint(wxPaintEvent& event)
 
         wxColour glowBaseColor;
         if (m_player1Active)
-            glowBaseColor = wxColour(71, 168, 232); // голубой
+            glowBaseColor = wxColour(71, 168, 232); 
         else
-            glowBaseColor = wxColour(232, 168, 71); // оранжевый, например
+            glowBaseColor = wxColour(222, 70, 85); 
 
         for (int i = 0; i < numIterations; ++i)
         {

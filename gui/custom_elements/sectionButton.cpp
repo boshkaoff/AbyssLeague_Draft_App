@@ -34,16 +34,19 @@ void SectionButton::Render(wxGraphicsContext* gc)
 int SectionButton::OnMouseDown(const wxPoint& mousePos)
 {
     if (IsMouseOver(mousePos)) {
-        m_isPressed = true;
         return m_group_id;  
     }
-    m_isPressed = false;
     return -1;
 }
 
 void SectionButton::OnMouseUp(const wxPoint& mousePos)
 {
     m_isPressed = false;
+}
+
+void SectionButton::SetPressed(bool pressed)
+{
+    m_isPressed = pressed;
 }
 
 bool SectionButton::IsMouseOver(const wxPoint& mousePos) const

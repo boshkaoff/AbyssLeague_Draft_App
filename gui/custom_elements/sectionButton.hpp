@@ -11,6 +11,7 @@ public:
     void Render(wxGraphicsContext* gc);
     int OnMouseDown(const wxPoint& mousePos);  // Вернёт group_id, если нажали, иначе 0
     void OnMouseUp(const wxPoint& mousePos);
+    void SetPressed(bool pressed);
     bool IsMouseOver(const wxPoint& mousePos) const;
     int GetGroupId() const;
     void SetPos(wxPoint& pos);

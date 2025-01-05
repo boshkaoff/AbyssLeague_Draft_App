@@ -293,7 +293,7 @@ void MainPanel::OnConfirmAction(wxCommandEvent& event)
     if (type_of_pick == TypeOfPick::Ban) {
         auto& targetVector = isSecondPick ? enemy_box_ban_vector : player_box_ban_vector;
         int player_num = isSecondPick ? 1 : 2;
-        if (uiQueueIndex < targetVector.size()) {  // Проверка выхода за границы
+        if (uiQueueIndex < targetVector.size()) {  
             targetVector[uiQueueIndex]->SetState(PickBoxState::Active);
             targetVector[uiQueueIndex]->SetCharacterBitmap(char_name);
             targetVector[uiQueueIndex]->SetConstalations(DraftDataManager::getCharacterConstellations(player_num, char_name));
@@ -302,7 +302,7 @@ void MainPanel::OnConfirmAction(wxCommandEvent& event)
     else if (type_of_pick == TypeOfPick::Pick) {
         auto& targetVector = isSecondPick ? enemy_box_vector : player_box_vector;
         int player_num = isSecondPick ? 2 : 1;
-        if (uiQueueIndex < targetVector.size()) {  // Проверка выхода за границы
+        if (uiQueueIndex < targetVector.size()) { 
             targetVector[uiQueueIndex]->SetState(PickBoxState::Active);
             targetVector[uiQueueIndex]->SetCharacterBitmap(char_name);
             targetVector[uiQueueIndex]->SetConstalations(DraftDataManager::getCharacterConstellations(player_num,char_name));
@@ -320,14 +320,14 @@ void MainPanel::OnReadyButton(wxCommandEvent& event)
     std::thread([this]() 
         {
             if (DraftCommunicator::SendPing()) {
-                m_sendPing = true;
             }
             else {
-                wxLogError("Error while sending ready state, SEND TIKEN TO DEVELOPERS!!! EXITING");
+                wxLogError("Error while sending ready state, SEND TIKET TO DEVELOPERS!!! EXITING");
                 //std::exit(1);
             }
         }).detach();
 
+    m_sendPing = true;
     ready_button->Hide();
     Refresh();
 }

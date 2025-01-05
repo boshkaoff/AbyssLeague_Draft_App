@@ -86,7 +86,7 @@ void PickBox::RenderActiveState(wxGraphicsContext* gc, const wxPoint& position, 
         gc->DrawBitmap(m_characterBitmap, position.x, position.y, size.x, size.y + 8);
     }
 
-    gc->SetBrush(wxBrush(wxColour(48, 49, 71, 255)));
+    gc->SetBrush(wxBrush(wxColour(19, 21, 27)));
     gc->SetPen(wxPen(wxColour(30, 37, 49), 3));
 
     int size_of_const_box = 25;
@@ -118,7 +118,7 @@ void PickBox::RenderActiveState(wxGraphicsContext* gc, const wxPoint& position, 
         int centeredX = x_pos_const + (size_of_const_box - textWidth) / 2;
         int centeredY = y_pos_const + (size_of_const_box - textHeight) / 2;
 
-        gc->DrawText(text, centeredX, centeredY);
+        gc->DrawText(text, centeredX + 1, centeredY);
     }
 
     gc->SetBrush(wxBrush(wxColour(0, 0, 0, 0)));
@@ -174,7 +174,7 @@ void PickBox::RenderBanActiveState(wxGraphicsContext* gc, const wxPoint& positio
     if (m_consts >= 0) {
         gc->DrawRoundedRectangle(x_pos_const, y_pos_const, size_of_const_box, size_of_const_box, 5);
         // Устанавливаем шрифт
-        wxFont font(7, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_EXTRABOLD, false, "Noto Sans JP");
+        wxFont font(8, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_EXTRABOLD, false, "Noto Sans JP");
         if (!font.IsOk()) {
             wxLogError("Шрифт Noto Sans JP не найден или не поддерживается.");
             return;

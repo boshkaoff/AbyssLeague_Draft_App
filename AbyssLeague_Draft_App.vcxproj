@@ -283,6 +283,7 @@
     <ClInclude Include="gui\resources\headers\chevreuse.h" />
     <ClInclude Include="gui\resources\headers\chiori.h" />
     <ClInclude Include="gui\resources\headers\chongun.h" />
+    <ClInclude Include="gui\resources\headers\citlali.h" />
     <ClInclude Include="gui\resources\headers\clorinde.h" />
     <ClInclude Include="gui\resources\headers\collei.h" />
     <ClInclude Include="gui\resources\headers\cyno.h" />
@@ -320,10 +321,12 @@
     <ClInclude Include="gui\resources\headers\klee.h" />
     <ClInclude Include="gui\resources\headers\kokomi.h" />
     <ClInclude Include="gui\resources\headers\kuki.h" />
+    <ClInclude Include="gui\resources\headers\lanyan.h" />
     <ClInclude Include="gui\resources\headers\layla.h" />
     <ClInclude Include="gui\resources\headers\lisa.h" />
     <ClInclude Include="gui\resources\headers\lynette.h" />
     <ClInclude Include="gui\resources\headers\lyney.h" />
+    <ClInclude Include="gui\resources\headers\mavuika.h" />
     <ClInclude Include="gui\resources\headers\mika.h" />
     <ClInclude Include="gui\resources\headers\miko.h" />
     <ClInclude Include="gui\resources\headers\mona.h" />
@@ -366,6 +369,7 @@
     <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Chevreuse.h" />
     <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Chiori.h" />
     <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Chongyun.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Citlali.h" />
     <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Clorinde.h" />
     <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Collei.h" />
     <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Cyno.h" />
@@ -394,11 +398,13 @@
     <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Kinich.h" />
     <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Klee.h" />
     <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Kokomi.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Lanyan.h" />
     <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Layla.h" />
     <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Linette.h" />
     <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Liney.h" />
     <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Lisa.h" />
     <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Liuyun.h" />
+    <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Mavuika.h" />
     <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Mika.h" />
     <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Momoka.h" />
     <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Mona.h" />

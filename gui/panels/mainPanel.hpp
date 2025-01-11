@@ -64,6 +64,11 @@ private:
     void DraftPrepared(wxCommandEvent& event);
     void DraftEnded();
 
+    void OnPulseTimer(wxTimerEvent& event);
+
+    wxTimer m_pulseTimer;
+    int m_pulseAlpha;
+
     bool m_started;
     bool m_sendPing;
     bool m_draftEnded;

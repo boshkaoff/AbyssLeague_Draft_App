@@ -202,17 +202,13 @@ void PickBanPanel::OnPaint(wxPaintEvent& event)
         gc->DrawBitmap(background_bitmap, -240, -180, al_consts::SCREEN_WEIGHT, al_consts::SCREEN_HEIGHT);
     }
 
-    // Сохраняем состояние контекста
     gc->PushState();
-    // Сдвигаем координатную систему на величину скролла
     gc->Translate(0, -m_scrollOffset);
 
     for (auto& box : m_charBoxes) {
-        // Отрисовываем боксы, используя их исходные позиции
         box->Render(gc);
     }
 
-    // Восстанавливаем состояние контекста
     gc->PopState();
 
     delete gc;
@@ -243,9 +239,13 @@ void PickBanPanel::OnMouseClick(wxMouseEvent& event)
 std::string PickBanPanel::ConfirmSelection()
 {
     if (selectedBoxIndex != -1) {
-        return m_charBoxes[selectedBoxIndex]->GetCharacterName();
+
+        auto returnStr = m_charBoxes[selectedBoxIndex]->GetCharacterName();
+        selectedBoxIndex = -1;
+        
+        return returnStr;
     }
-    return "";  
+    return ""; 
 }
 
 void PickBanPanel::SetPlayerFilter(int player)
@@ -272,17 +272,13 @@ void PickBanPanel::UpdatePickBoxes()
 void PickBanPanel::OnMouseWheel(wxMouseEvent& event)
 {
     int delta = event.GetWheelRotation();
-    int step = 120;
+    int step = 40;
 
-    m_targetScrollOffset -= (delta / 120) * step;
-    m_targetScrollOffset = std::clamp(m_targetScrollOffset, 0, m_maxScrollOffset);
+    m_scrollOffset -= (delta / 120) * step;
+    m_scrollOffset = std::clamp(m_scrollOffset, 0, m_maxScrollOffset);
 
-    if (!m_scrollTimer.IsRunning())
-    {
-        m_scrollTimer.Start(16); // 16 ms ~ 60 FPS
-    }
+    Refresh();
 }
-
 
 void PickBanPanel::OnScrollTimer(wxTimerEvent& event)
 {

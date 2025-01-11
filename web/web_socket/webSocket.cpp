@@ -32,7 +32,7 @@ net::io_context WebSocketManager::ioc;
 std::shared_ptr<websocket::stream<boost::asio::ssl::stream<tcp::socket>>> WebSocketManager::ws;
 
 boost::thread WebSocketManager::websocket_thread;
-boost::thread WebSocketManager::ping_thread;
+std::thread WebSocketManager::ping_thread;
 
 void WebSocketManager::Init(const std::string& token)
 {
@@ -59,21 +59,9 @@ void WebSocketManager::startWebSocketConnection() {
             WebSocketManager::listenForMessages();
             });
 
-        ping_thread = boost::thread([]() {
-            int ping_counter = 0;
-            while (WebSocketManager::is_websocket_connected) {
-                std::this_thread::sleep_for(std::chrono::seconds(5));
-                ping_counter++;
-                if (ping_counter >= 10) {
-                    WebSocketManager::sendPing();
-                    std::cout << "Pinged server\n";
-                    ping_counter = 0;
-                }
-            }
-            });
-
         websocket_thread.detach();
-        ping_thread.detach();
+
+        StartPingThread();
     }
     catch (const std::exception& e) {
         std::cerr << "Error in WebSocket: " << e.what() << std::endl;
@@ -141,6 +129,7 @@ bool WebSocketManager::Reconnect()
             WebsocketConnect();
             if (is_websocket_connected) {
                 LOG_INFO("Reconnected successfully");
+                StartPingThread();
                 return true;
             }
         }
@@ -151,6 +140,33 @@ bool WebSocketManager::Reconnect()
     }
 
     return false;
+}
+
+void WebSocketManager::StartPingThread()
+{
+    if (ping_thread.joinable())
+    {
+        ping_thread.join();
+        ping_thread = std::thread();
+    }
+
+    ping_thread = std::thread([]()
+        {
+            int ping_counter = 0;
+            while (WebSocketManager::is_websocket_connected)
+            {
+                std::this_thread::sleep_for(std::chrono::seconds(5));
+                ping_counter++;
+                if (ping_counter >= 10)
+                {
+                    WebSocketManager::sendPing();
+                    std::cout << "Pinged server\n";
+                    ping_counter = 0;
+                }
+            }
+        });
+
+    ping_thread.detach();
 }
 
 bool WebSocketManager::WebsocketConnect()

@@ -4,6 +4,7 @@
 #include <string>
 #include <memory>
 #include <mutex>
+#include <thread>
 
 #include <boost/asio.hpp>
 #include <boost/asio/ssl.hpp>
@@ -32,6 +33,7 @@ public:
 private:
 
     static bool Reconnect();
+    static void StartPingThread();
     static bool WebsocketConnect();
 
     static void listenForMessages();
@@ -54,5 +56,5 @@ private:
     static boost::asio::ssl::context ctx;
     static std::shared_ptr<websocket::stream<boost::asio::ssl::stream<tcp::socket>>> ws;
     static boost::thread websocket_thread;
-    static boost::thread ping_thread;
+    static std::thread ping_thread;
 };

@@ -16,14 +16,17 @@ class PickBox
 public:
     PickBox();
 
-    void SetState(PickBoxState state);        
+    void SetState(PickBoxState state);     
     void SetCharacterBitmap(const std::string& name);
     void Render(wxGraphicsContext* gc, const wxPoint& position, const wxSize& size);
     void SetConstalations(const int consts) { m_consts = consts; };
     void IsBan() { m_is_ban = true; }
     void IsRight() { m_is_right = true; }
+    void SetAlpha(int alpha) { m_pulseAlpha = alpha; }
 
-    PickBoxState getState() { return m_state; }
+    PickBoxState GetState() { return m_state; }
+    wxPoint GetPosition() { return m_position; }
+    wxSize GetSize() { return m_size; }
 
 private:
     void RenderInactiveState(wxGraphicsContext* gc, const wxPoint& position, const wxSize& size);
@@ -31,6 +34,11 @@ private:
     void RenderBanActiveState(wxGraphicsContext* gc, const wxPoint& position, const wxSize& size);
     void RenderActionState(wxGraphicsContext* gc, const wxPoint& position, const wxSize& size);
 
+    bool m_positionSet = false;
+    bool m_sizeSet = false;
+    wxPoint m_position;
+    wxSize m_size;
+    int m_pulseAlpha;
     bool m_is_right;
     bool m_is_ban;
     int m_consts;

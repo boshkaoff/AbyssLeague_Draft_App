@@ -26,6 +26,7 @@ EVT_BUTTON(ID_CLOSE_BUTTON, MainPanel::OnCloseButton)
 EVT_BUTTON(ID_MINIMIZE_BUTTON, MainPanel::OnMinimizeButton)
 EVT_SIZE(MainPanel::OnSize)
 EVT_LEFT_UP(MainPanel::OnMouseLeftDown)
+EVT_TIMER(wxID_ANY, MainPanel::OnPulseTimer)
 wxEND_EVENT_TABLE()
 
 MainPanel::MainPanel(wxWindow* parent)
@@ -35,7 +36,8 @@ MainPanel::MainPanel(wxWindow* parent)
     SetBackgroundStyle(wxBG_STYLE_PAINT);
     SetBackgroundColour(al_colors::BACKGROUND_COLOR);
     InitUI();
-    m_started = false; m_sendPing = false; m_draftEnded = false;
+    m_pulseTimer.SetOwner(this); 
+    m_started = false; m_sendPing = false; m_draftEnded = false; m_pulseTimer.Start(120); 
     SetDoubleBuffered(true);
     UpdateActivePlayers();
     UpdateActivePickBox();
@@ -263,17 +265,17 @@ void MainPanel::OnPaint(wxPaintEvent& event)
         el_b->Render(gc);
     }
 
-    int yOffset = 60; 
+    int yOffset = 60;
     for (int i = 0; i < player_box_vector.size(); ++i) {
-        wxPoint position(-10, yOffset);  
-        player_box_vector[i]->Render(gc, position, wxSize(240, 112));  
+        wxPoint position(-10, yOffset);
+        player_box_vector[i]->Render(gc, position, wxSize(240, 112));
         yOffset += 112 + 6;
     }
 
     yOffset = 60;
     for (int i = 0; i < enemy_box_vector.size(); ++i) {
-        wxPoint position(width - 230, yOffset);  
-        enemy_box_vector[i]->Render(gc, position, wxSize(240, 112));  
+        wxPoint position(width - 230, yOffset);
+        enemy_box_vector[i]->Render(gc, position, wxSize(240, 112));
         yOffset += 112 + 6;
     }
 
@@ -446,6 +448,50 @@ void MainPanel::DraftEnded()
     pick_ban_panel->Hide();
     confirm_action->Hide();
     m_timerPanel->Hide();
+}
+
+void MainPanel::OnPulseTimer(wxTimerEvent& event)
+{
+
+    wxLongLong now = wxGetLocalTimeMillis();
+    m_pulseAlpha = 12 + 12 * sin(now.ToDouble() * 0.005);
+
+    for (auto& box : player_box_vector) {
+        if (box->GetState() == PickBoxState::Action) {
+            wxRect rect(box->GetPosition(), box->GetSize());
+            box->SetAlpha(m_pulseAlpha);
+            RefreshRect(rect);   
+            return;
+        }
+    }
+
+    for (auto& box : enemy_box_vector) {
+        if (box->GetState() == PickBoxState::Action) {
+            wxRect rect(box->GetPosition(), box->GetSize());
+            box->SetAlpha(m_pulseAlpha);
+            RefreshRect(rect);
+            return;
+        }
+    }
+
+    for (auto& box : player_box_ban_vector) {
+        if (box->GetState() == PickBoxState::Action) {
+            wxRect rect(box->GetPosition(), box->GetSize());
+            box->SetAlpha(m_pulseAlpha);
+            RefreshRect(rect);
+            return;
+        }
+    }
+
+    for (auto& box : enemy_box_ban_vector) {
+        if (box->GetState() == PickBoxState::Action) {
+            wxRect rect(box->GetPosition(), box->GetSize());
+            box->SetAlpha(m_pulseAlpha);
+            RefreshRect(rect);
+            return;
+        }
+    }
+
 }
 
 

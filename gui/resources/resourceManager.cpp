@@ -98,6 +98,12 @@
 #include "headers/ororon.h"
 #include "headers/chasca.h"
 
+#include "headers/mavuika.h"
+#include "headers/citlali.h"
+#include "headers/lanyan.h"
+
+#include "headers/traveler.h"
+
 // icons
 #include "headers/UI_AvatarIcon_Albedo.h"
 #include "headers/UI_AvatarIcon_Alhatham.h"
@@ -192,6 +198,10 @@
 #include "headers/UI_AvatarIcon_Yunjin.h"
 #include "headers/UI_AvatarIcon_Zhongli.h"
 
+#include "headers/UI_AvatarIcon_Citlali.h"
+#include "headers/UI_AvatarIcon_Mavuika.h"
+#include "headers/UI_AvatarIcon_Lanyan.h"
+
 #include "headers/Element_Anemo.h"
 #include "headers/Element_Cryo.h"
 #include "headers/Element_Pyro.h"
@@ -232,8 +242,6 @@ void ResourceManager::Initialize() {
 
     LoadAllCharSplashArts();
     LoadAllCharacterIcons();
-
-    SetFont();
 
     std::cout << "Done Initializing Images\n";
 }
@@ -350,7 +358,7 @@ void ResourceManager::LoadAllCharSplashArts()
     LoadCharacterImage("Yanfei", yanfei_png, sizeof(yanfei_png));
     LoadCharacterImage("Yaoyao", yaoyao_png, sizeof(yaoyao_png));
     LoadCharacterImage("Yelan", yelan_png, sizeof(yelan_png));
-    LoadCharacterImage("Yomiya", yomiya_png, sizeof(yomiya_png));
+    LoadCharacterImage("Yoimiya", yomiya_png, sizeof(yomiya_png));
     LoadCharacterImage("Yun Jin", yunjin_png, sizeof(yunjin_png));
     LoadCharacterImage("Zhongli", zhongli_png, sizeof(zhongli_png));
 
@@ -361,6 +369,11 @@ void ResourceManager::LoadAllCharSplashArts()
     LoadCharacterImage("Chiori", chiori_png, sizeof(chiori_png));
     LoadCharacterImage("Ororon", ororon_png, sizeof(ororon_png));
     LoadCharacterImage("Chasca", chasca_png, sizeof(chasca_png));
+
+    LoadCharacterImage("Mavuika", mavuika_png, sizeof(mavuika_png));
+    LoadCharacterImage("Citlali", Citlali_png, sizeof(Citlali_png));
+    LoadCharacterImage("Lanyan", lanyan_png, sizeof(lanyan_png));
+    LoadCharacterImage("Traveler", traveler_png, sizeof(traveler_png));
 
 }
 
@@ -499,6 +512,10 @@ void ResourceManager::LoadAllCharacterIcons() {
     LoadCharacterImageICO("Yoimiya", UI_AvatarIcon_Yoimiya_png, sizeof(UI_AvatarIcon_Yoimiya_png));
     LoadCharacterImageICO("Yun Jin", UI_AvatarIcon_Yunjin_png, sizeof(UI_AvatarIcon_Yunjin_png));
     LoadCharacterImageICO("Zhongli", UI_AvatarIcon_Zhongli_png, sizeof(UI_AvatarIcon_Zhongli_png));
+
+    LoadCharacterImageICO("Mavuika", UI_AvatarIcon_Mavuika_png, sizeof(UI_AvatarIcon_Mavuika_png));
+    LoadCharacterImageICO("Citlali", UI_AvatarIcon_Citlali_png, sizeof(UI_AvatarIcon_Citlali_png));
+    LoadCharacterImageICO("Lanyan", UI_AvatarIcon_Lanyan_png, sizeof(UI_AvatarIcon_Lanyan_png));
 }
 
 

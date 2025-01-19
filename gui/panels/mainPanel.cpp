@@ -4,6 +4,7 @@
 #include <wx/graphics.h>
 #include <wx/wx.h>
 
+#include <random>
 #include <thread>
 
 #include "../ui_consts.h"
@@ -45,6 +46,7 @@ MainPanel::MainPanel(wxWindow* parent)
     Bind(wxEVT_COMMAND_BUTTON_CLICKED, &MainPanel::RefreshPanel, this, al_id::MAIN_PANEL_REFRESH);
     Bind(wxEVT_COMMAND_BUTTON_CLICKED, &MainPanel::UpdateActiveElements, this, al_id::MAIN_PANEL_UPDATE_PLAYERS_ACTIVE);
     Bind(wxEVT_COMMAND_BUTTON_CLICKED, &MainPanel::EnemyPickAccept, this, al_id::MAIN_PANEL_ENEMY_PICK_ACCEPT);
+    Bind(wxEVT_COMMAND_BUTTON_CLICKED, &MainPanel::OnConfirmAction, this, al_id::MAIN_PANEL_OUR_PICK_ACCEPT);
     Bind(wxEVT_COMMAND_BUTTON_CLICKED, &MainPanel::DraftPrepared, this, al_id::MAIN_PANEL_DRAFT_PREPARED);
 }
 
@@ -319,16 +321,35 @@ void MainPanel::OnConfirmAction(wxCommandEvent& event)
     TypeOfPick type_of_pick = ScriptManager::getCurrentActionType();
     int uiQueueIndex = ScriptManager::getCurrentPlayerUIQueue(type_of_pick);
 
-    std::string char_name = pick_ban_panel->ConfirmSelection();
-    if (char_name.empty()) { return; }
-
     bool isSecondPick = (DraftDataManager::getTypeOfDraft() == "second_pick");
+
+    std::string char_name;
 
     int playerEstimatedTime = isSecondPick ? m_timerPanel->GetPlayer2Time() : m_timerPanel->GetPlayer1Time();
 
-    if (playerEstimatedTime < 1) {
-        return;
+    if (playerEstimatedTime == 0) {
+
+        auto characterList = isSecondPick ? DraftDataManager::getCharacterList(2) : DraftDataManager::getCharacterList(1);
+
+        if (!characterList.empty())
+        {
+
+            std::random_device rd;
+            std::mt19937 gen(rd());
+            std::uniform_int_distribution<size_t> dist(0, characterList.size() - 1);
+
+            size_t randomIndex = dist(gen);
+            char_name = characterList[randomIndex].name;
+        }
+
     }
+    else {
+        char_name = pick_ban_panel->ConfirmSelection();
+        if (char_name.empty()) {
+            return;
+        }
+    }
+
 
     if (!ScriptManager::Pick(char_name)) { return; }
 
@@ -387,6 +408,8 @@ void MainPanel::OnReadyButton(wxCommandEvent& event)
 void MainPanel::EnemyPickAccept(wxCommandEvent& event)
 {
     if (ScriptManager::isOurPick()) { return; }
+
+    pick_ban_panel->ResetChoose();
 
     TypeOfPick type_of_pick = ScriptManager::getCurrentActionType();
     int uiQueueIndex = ScriptManager::getCurrentEnemyUIQueue(type_of_pick);
@@ -618,6 +641,8 @@ void MainPanel::UpdateActivePlayers()
     bool isSecondPick = (DraftDataManager::getTypeOfDraft() == "second_pick");
     bool ourPick = ScriptManager::isOurPick();
 
+    int timerAmount = 80;
+
     if (!isSecondPick) {
         player_one->SetActive(ourPick);
         player_two->SetActive(!ourPick);
@@ -625,7 +650,7 @@ void MainPanel::UpdateActivePlayers()
         if (ourPick)
         {
             m_timerPanel->StopTimerForPlayer2();
-            m_timerPanel->SetTimeLeftPlayer1(90);
+            m_timerPanel->SetTimeLeftPlayer1(timerAmount);
             m_timerPanel->SetPlayer1Active(true);
             m_timerPanel->SetPlayer2Active(false);
             m_timerPanel->StartTimerForPlayer1();
@@ -633,7 +658,7 @@ void MainPanel::UpdateActivePlayers()
         else
         {
             m_timerPanel->StopTimerForPlayer1();
-            m_timerPanel->SetTimeLeftPlayer2(90);
+            m_timerPanel->SetTimeLeftPlayer2(timerAmount);
             m_timerPanel->SetPlayer1Active(false);
             m_timerPanel->SetPlayer2Active(true);
             m_timerPanel->StartTimerForPlayer2();
@@ -645,7 +670,7 @@ void MainPanel::UpdateActivePlayers()
         if (ourPick)
         {
             m_timerPanel->StopTimerForPlayer1();
-            m_timerPanel->SetTimeLeftPlayer2(90);
+            m_timerPanel->SetTimeLeftPlayer2(timerAmount);
             m_timerPanel->SetPlayer1Active(false);
             m_timerPanel->SetPlayer2Active(true);
             m_timerPanel->StartTimerForPlayer2();
@@ -653,7 +678,7 @@ void MainPanel::UpdateActivePlayers()
         else
         {
             m_timerPanel->StopTimerForPlayer2();
-            m_timerPanel->SetTimeLeftPlayer1(90);
+            m_timerPanel->SetTimeLeftPlayer1(timerAmount);
             m_timerPanel->SetPlayer1Active(true);
             m_timerPanel->SetPlayer2Active(false);
             m_timerPanel->StartTimerForPlayer1();

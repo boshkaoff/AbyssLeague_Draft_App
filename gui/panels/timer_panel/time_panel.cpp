@@ -2,7 +2,19 @@
 
 #include "time_panel.hpp"
 
+#include <random>
+
 #include "wx/dcbuffer.h"
+
+#include "../../../core/script_manager/scriptManager.hpp"
+#include "../../../core/data_manager/dataManager.hpp"
+
+#include "../../ui_consts.h"
+#include "../../ui_colors.h"
+#include "../../methods_id.h"
+#include "../../panels_id.h"
+
+#include "../../handler/ui_refresh.hpp"
 
 wxBEGIN_EVENT_TABLE(TimerPanel, wxPanel)
 EVT_PAINT(TimerPanel::OnPaint)
@@ -14,8 +26,8 @@ TimerPanel::TimerPanel(wxWindow* parent)
     : wxPanel(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize)
     , m_player1Timer(this, ID_TIMER_PANEL_PLAYER1)
     , m_player2Timer(this, ID_TIMER_PANEL_PLAYER2)
-    , m_player1TimeLeft(90)
-    , m_player2TimeLeft(90)
+    , m_player1TimeLeft(80)
+    , m_player2TimeLeft(80)
     , m_player1Active(false)
     , m_player2Active(false)
 {
@@ -82,8 +94,12 @@ void TimerPanel::OnTimerPlayer1(wxTimerEvent& event)
     }
     else
     {
-        // SendRandomPick 
         m_player1Timer.Stop();
+        if (DraftDataManager::getTypeOfDraft() != "second_pick")
+        {
+            RefreshUI::RefreshPanel(al_id_panel::MAIN_PANEL, al_id::MAIN_PANEL_OUR_PICK_ACCEPT);
+        }
+
     }
 }
 
@@ -96,8 +112,11 @@ void TimerPanel::OnTimerPlayer2(wxTimerEvent& event)
     }
     else
     {
-        // SendRandomPick
         m_player2Timer.Stop();
+        if (DraftDataManager::getTypeOfDraft() == "second_pick")
+        {
+            RefreshUI::RefreshPanel(al_id_panel::MAIN_PANEL, al_id::MAIN_PANEL_OUR_PICK_ACCEPT);
+        }
     }
 }
 

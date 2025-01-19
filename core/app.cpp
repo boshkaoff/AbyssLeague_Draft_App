@@ -23,7 +23,7 @@ void SetupConsole() {
 
 bool MyApp::OnInit() {
 
-    SetupConsole();
+    //SetupConsole();
 
 #ifndef DEBUG_MY_OWN
     if (argc > 1) {
@@ -83,6 +83,7 @@ bool MyApp::OnInit() {
         DraftDataManager::Initialize(jsonData);
         DraftCommunicator::Init(DraftDataManager::getJwt());
         WebSocketManager::Init(DraftDataManager::getJwt());
+
 #ifndef DEBUG_MY_OWN
         WebSocketManager::startWebSocketConnection();
 #endif

@@ -229,10 +229,11 @@ void PickBanPanel::OnMouseClick(wxMouseEvent& event)
             }
             selectedBoxIndex = i;
             m_charBoxes[selectedBoxIndex]->Select(true);
-            Refresh();
             break;
+            Refresh();
         }
     }
+    Refresh();
 }
 
 
@@ -265,6 +266,17 @@ void PickBanPanel::UpdatePickBoxes()
     for (auto& c_b : m_cachedCharBoxes) {
         c_b.UpdateStatus();
     }
+    Refresh();
+}
+
+void PickBanPanel::ResetChoose()
+{
+    selectedBoxIndex = -1;
+
+    for (size_t i = 0; i < m_charBoxes.size(); i++) {
+        m_charBoxes[i]->Select(false);
+    }
+
     Refresh();
 }
 

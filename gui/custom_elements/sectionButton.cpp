@@ -20,6 +20,23 @@ void SectionButton::Render(wxGraphicsContext* gc)
     path.AddRoundedRectangle(m_position.x, m_position.y, m_size.x, m_size.y, 10);
     gc->FillPath(path);
 
+    if (m_group_id == 7 || m_group_id == 8) {
+
+        wxFont font(16, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_EXTRABOLD, false, wxT("Noto Sans JP"));
+
+        wxColour color = (m_group_id == 7) ? wxColour(71, 168, 232, 255) : wxColour(222, 70, 85, 255);
+        wxString text = (m_group_id == 7) ? wxT("P1") : wxT("P2");
+
+        gc->SetFont(font, color);
+
+        wxDouble textWidth, textHeight;
+        gc->GetTextExtent(text, &textWidth, &textHeight);
+        int textX = m_position.x + (m_size.x - textWidth) / 2;
+        int textY = m_position.y + (m_size.y - textHeight) / 2;
+
+        gc->DrawText(text, textX, textY);
+    }
+
     if (m_icon.IsOk())
     {
         wxSize iconSize(32, 32);  // Размер иконки

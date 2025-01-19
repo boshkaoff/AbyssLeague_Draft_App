@@ -7,6 +7,7 @@
 #include <boost/beast.hpp>
 
 #include "../../core/script_manager/scriptManager.hpp"
+#include "../../core/data_manager/dataManager.hpp"
 
 #include "../../gui/handler/ui_refresh.hpp"
 

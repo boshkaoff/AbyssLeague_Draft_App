@@ -22,9 +22,8 @@ using tcp = boost::asio::ip::tcp;
 
 class WebSocketManager {
 public:
-    // Инициализация статического класса
-    static void Init(const std::string& token);
 
+    static void Init(const std::string& token);
     static void startWebSocketConnection();
     static void stopWebSocket();
     static void sendMessage(const std::string& message);

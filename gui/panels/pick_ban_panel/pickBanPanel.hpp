@@ -19,6 +19,7 @@ public:
     void SetPlayerFilter(int player);         
     void SetElementFilter(const std::string& element); 
     void UpdatePickBoxes();
+    void ResetChoose();
 
 private:
     void OnMouseWheel(wxMouseEvent& event);

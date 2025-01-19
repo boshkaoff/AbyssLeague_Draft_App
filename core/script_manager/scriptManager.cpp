@@ -67,7 +67,7 @@ bool ScriptManager::Pick(const std::string& character) {
         player_ban_ui_queue++;
     }
     std::string char_name = character;
-    
+
 #ifndef DEBUG_MY_OWN
 
     std::thread([char_name, action]() {

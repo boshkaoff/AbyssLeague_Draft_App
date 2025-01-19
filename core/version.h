@@ -23,6 +23,6 @@
 #ifndef VERSION_H
 #define VERSION_H
 
-#define AL_DRAFT_VERSION "0.5.1"
+#define AL_DRAFT_VERSION "1.0.0.0"
 
 #endif // !VERSION_H

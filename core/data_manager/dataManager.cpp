@@ -2,12 +2,15 @@
 
 #include <iostream>
 
-// Инициализация статических переменных
 DraftDataManager::PlayerData DraftDataManager::player1;
 DraftDataManager::PlayerData DraftDataManager::player2;
+DraftDataManager::PlayerData DraftDataManager::player1perm;
+DraftDataManager::PlayerData DraftDataManager::player2perm;
 std::string DraftDataManager::match_id;
 std::string DraftDataManager::jwt;
 std::string DraftDataManager::type_of_draft;
+bool DraftDataManager::m_draftEnded = false;
+std::set<std::string> DraftDataManager::combinedPool;
 
 // Метод Init для инициализации данных через JSON
 void DraftDataManager::Initialize(const nlohmann::json& jsonData) {
@@ -74,9 +77,15 @@ void DraftDataManager::Initialize(const nlohmann::json& jsonData) {
             secondPlayerCharacters.push_back(character);
         }
 
-        // Устанавливаем данные в DraftDataManager
         setPlayerData(1, firstPlayerNickname, firstPlayerCharacters);
         setPlayerData(2, secondPlayerNickname, secondPlayerCharacters);
+
+        for (const auto& charData : player1.charactersList) {
+            combinedPool.insert(charData.name);
+        }
+        for (const auto& charData : player2.charactersList) {
+            combinedPool.insert(charData.name);
+        }
 
     }
     catch (const std::exception& e) {
@@ -89,34 +98,77 @@ void DraftDataManager::setPlayerData(int playerNum, const std::string& nickname,
     if (playerNum == 1) {
         player1.nickname = nickname;
         player1.charactersList = characters;
+        player1perm.nickname = nickname;
+        player1perm.charactersList = characters;
+
     }
     else if (playerNum == 2) {
         player2.nickname = nickname;
         player2.charactersList = characters;
+        player2perm.nickname = nickname;
+        player2perm.charactersList = characters;
     }
 }
 
 void DraftDataManager::setPlayerPick(int playerNum, const std::string& char_name)
 {
-    if (playerNum == 1) {
-        player1.pickedCharacters.push_back(char_name);
+    PlayerData* player = (playerNum == 1) ? &player1 : &player2;
+
+    player->pickedCharacters.push_back(char_name);
+
+    auto it = std::find_if(player->charactersList.begin(), player->charactersList.end(),
+        [&char_name](const CharacterData& charData) {
+            return charData.name == char_name;
+        });
+
+    if (it != player->charactersList.end()) {
+        player->charactersList.erase(it);
     }
-    else if (playerNum == 2) {
-        player2.pickedCharacters.push_back(char_name);
+
+    PlayerData* otherPlayer = (playerNum == 1) ? &player2 : &player1;
+    auto otherIt = std::find_if(otherPlayer->charactersList.begin(), otherPlayer->charactersList.end(),
+        [&char_name](const CharacterData& charData) {
+            return charData.name == char_name;
+        });
+
+    if (otherIt != otherPlayer->charactersList.end()) {
+        otherPlayer->charactersList.erase(otherIt);
     }
+
+    combinedPool.erase(char_name);
 }
 
-void DraftDataManager::setPlayerBan(int playerNum, const std::string& char_name)
+void DraftDataManager::setPlayerBan(int playerNum, const std::string& char_name) {
+    PlayerData* player = (playerNum == 1) ? &player1 : &player2;
+
+    player->bannedCharacters.push_back(char_name);
+
+    auto it = std::find_if(player->charactersList.begin(), player->charactersList.end(),
+        [&char_name](const CharacterData& charData) {
+            return charData.name == char_name;
+        });
+
+    if (it != player->charactersList.end()) {
+        player->charactersList.erase(it);
+    }
+
+    PlayerData* otherPlayer = (playerNum == 1) ? &player2 : &player1;
+    auto otherIt = std::find_if(otherPlayer->charactersList.begin(), otherPlayer->charactersList.end(),
+        [&char_name](const CharacterData& charData) {
+            return charData.name == char_name;
+        });
+
+    if (otherIt != otherPlayer->charactersList.end()) {
+        otherPlayer->charactersList.erase(otherIt);
+    }
+
+    combinedPool.erase(char_name);
+}
+
+
+void DraftDataManager::setDraftEnd(bool state)
 {
-    std::cout << "Banning char in data " << char_name << std::endl;
-    if (playerNum == 1) {
-        player1.bannedCharacters.push_back(char_name);
-        std::cout << "Ok\n";
-    }
-    else if (playerNum == 2) {
-        player2.bannedCharacters.push_back(char_name);
-        std::cout << "Ok2\n";
-    }
+    m_draftEnded = state;
 }
 
 std::string DraftDataManager::getPlayerPick(int playerNum)
@@ -141,7 +193,7 @@ std::string DraftDataManager::getNickname(int playerNum) {
 }
 
 std::vector<DraftDataManager::CharacterData> DraftDataManager::getCharacterList(int playerNum) {
-    return (playerNum == 1) ? player1.charactersList : player2.charactersList;
+    return (playerNum == 1) ? player1perm.charactersList : player2perm.charactersList;
 }
 
 const std::vector<std::string>& DraftDataManager::getCharacterPickList(int playerNum)
@@ -167,6 +219,10 @@ int DraftDataManager::getCharacterConstellations(int playerNum, const std::strin
         }
     }
 
-    // Если персонаж не найден, возвращаем -1 (или любое другое значение по умолчанию)
     return -1;
+}
+
+bool DraftDataManager::isCharacterAvailable(const std::string& char_name)
+{
+    return combinedPool.find(char_name) != combinedPool.end();
 }

@@ -350,6 +350,10 @@ void MainPanel::OnConfirmAction(wxCommandEvent& event)
         }
     }
 
+    if (!DraftDataManager::isCharacterAvailable(char_name)) {
+        std::cerr << "Character " << char_name << " is not available in the pool.\n";
+        return;
+    }
 
     if (!ScriptManager::Pick(char_name)) { return; }
 
@@ -372,6 +376,51 @@ void MainPanel::OnConfirmAction(wxCommandEvent& event)
         }
     }
 
+    ScriptManager::IncreasePickQueue();
+    pick_ban_panel->UpdatePickBoxes();
+    UpdateActiveElements(event);
+    Refresh();
+}
+
+void MainPanel::EnemyPickAccept(wxCommandEvent& event)
+{
+    if (ScriptManager::isOurPick()) { return; }
+
+    TypeOfPick type_of_pick = ScriptManager::getCurrentActionType();
+    int uiQueueIndex = ScriptManager::getCurrentEnemyUIQueue(type_of_pick);
+
+    std::string char_name;
+    if (type_of_pick == TypeOfPick::Ban) {
+        char_name = DraftDataManager::getPlayerBan(2);
+    }
+    else {
+        char_name = DraftDataManager::getPlayerPick(2);
+    }
+    if (char_name.empty()) { return; }
+
+
+    bool isSecondPick = (DraftDataManager::getTypeOfDraft() == "second_pick");
+
+    if (type_of_pick == TypeOfPick::Ban) {
+        auto& targetVector = isSecondPick ? player_box_ban_vector : enemy_box_ban_vector;
+        int player_num = isSecondPick ? 2 : 1;
+        if (uiQueueIndex < targetVector.size()) {  
+            targetVector[uiQueueIndex]->SetState(PickBoxState::Active);
+            targetVector[uiQueueIndex]->SetCharacterBitmap(char_name);
+            targetVector[uiQueueIndex]->SetConstalations(DraftDataManager::getCharacterConstellations(player_num, char_name));
+        }
+    }
+    else if (type_of_pick == TypeOfPick::Pick) {
+        auto& targetVector = isSecondPick ? player_box_vector : enemy_box_vector;
+        int player_num = isSecondPick ? 1 : 2;
+        if (uiQueueIndex < targetVector.size()) { 
+            targetVector[uiQueueIndex]->SetState(PickBoxState::Active);
+            targetVector[uiQueueIndex]->SetCharacterBitmap(char_name);
+            targetVector[uiQueueIndex]->SetConstalations(DraftDataManager::getCharacterConstellations(player_num, char_name));
+        }
+    }
+
+    ScriptManager::IncreaseEnemyQueue(type_of_pick);
     ScriptManager::IncreasePickQueue();
     pick_ban_panel->UpdatePickBoxes();
     UpdateActiveElements(event);
@@ -404,53 +453,6 @@ void MainPanel::OnReadyButton(wxCommandEvent& event)
     Refresh();
 }
 
-
-void MainPanel::EnemyPickAccept(wxCommandEvent& event)
-{
-    if (ScriptManager::isOurPick()) { return; }
-
-    pick_ban_panel->ResetChoose();
-
-    TypeOfPick type_of_pick = ScriptManager::getCurrentActionType();
-    int uiQueueIndex = ScriptManager::getCurrentEnemyUIQueue(type_of_pick);
-
-    std::string char_name;
-    if (type_of_pick == TypeOfPick::Ban) {
-        char_name = DraftDataManager::getPlayerBan(2);
-    }
-    else {
-        char_name = DraftDataManager::getPlayerPick(2);
-    }
-    if (char_name.empty()) { return; }
-
-    bool isSecondPick = (DraftDataManager::getTypeOfDraft() == "second_pick");
-
-    if (type_of_pick == TypeOfPick::Ban) {
-        auto& targetVector = isSecondPick ? player_box_ban_vector : enemy_box_ban_vector;
-        int player_num = isSecondPick ? 2 : 1;
-        if (uiQueueIndex < targetVector.size()) {  // Проверка выхода за границы
-            targetVector[uiQueueIndex]->SetState(PickBoxState::Active);
-            targetVector[uiQueueIndex]->SetCharacterBitmap(char_name);
-            targetVector[uiQueueIndex]->SetConstalations(DraftDataManager::getCharacterConstellations(player_num, char_name));
-        }
-    }
-    else if (type_of_pick == TypeOfPick::Pick) {
-        auto& targetVector = isSecondPick ? player_box_vector : enemy_box_vector;
-        int player_num = isSecondPick ? 1 : 2;
-        if (uiQueueIndex < targetVector.size()) {  // Проверка выхода за границы
-            targetVector[uiQueueIndex]->SetState(PickBoxState::Active);
-            targetVector[uiQueueIndex]->SetCharacterBitmap(char_name);
-            targetVector[uiQueueIndex]->SetConstalations(DraftDataManager::getCharacterConstellations(player_num, char_name));
-        }
-    }
-
-    ScriptManager::IncreaseEnemyQueue(type_of_pick);
-    ScriptManager::IncreasePickQueue();
-    pick_ban_panel->UpdatePickBoxes();
-    UpdateActiveElements(event);
-    Refresh();
-}
-
 void MainPanel::DraftPrepared(wxCommandEvent& event)
 {
 
@@ -468,6 +470,7 @@ void MainPanel::DraftPrepared(wxCommandEvent& event)
 
 void MainPanel::DraftEnded()
 {
+    DraftDataManager::setDraftEnd(true);
     pick_ban_panel->Hide();
     confirm_action->Hide();
     m_timerPanel->Hide();
@@ -702,9 +705,8 @@ void MainPanel::UpdateActivePickBox()
     TypeOfPick currentAction = ScriptManager::getCurrentActionType();
     bool isPlayer = ScriptManager::isOurPick();
 
-    // Определяем вектор для обновления и соответствующий индекс
     std::vector<PickBox*>* targetVector = nullptr;
-    int uiQueueIndex = 0; // Индекс начинается с 0
+    int uiQueueIndex = 0; 
 
     if (currentAction == TypeOfPick::Pick) {
         // Выбираем массив для пиков
@@ -720,7 +722,7 @@ void MainPanel::UpdateActivePickBox()
         }
     }
     else if (currentAction == TypeOfPick::Ban) {
-        // Выбираем массив для банов
+
         if (isSecondPick) {
             targetVector = isPlayer ? &enemy_box_ban_vector : &player_box_ban_vector;
             uiQueueIndex = isPlayer ? ScriptManager::getCurrentPlayerUIQueue(TypeOfPick::Ban)

@@ -95,7 +95,7 @@ void TimerPanel::OnTimerPlayer1(wxTimerEvent& event)
     else
     {
         m_player1Timer.Stop();
-        if (DraftDataManager::getTypeOfDraft() != "second_pick")
+        if (DraftDataManager::getTypeOfDraft() != "second_pick" && !DraftDataManager::isDraftEnded())
         {
             RefreshUI::RefreshPanel(al_id_panel::MAIN_PANEL, al_id::MAIN_PANEL_OUR_PICK_ACCEPT);
         }
@@ -113,7 +113,7 @@ void TimerPanel::OnTimerPlayer2(wxTimerEvent& event)
     else
     {
         m_player2Timer.Stop();
-        if (DraftDataManager::getTypeOfDraft() == "second_pick")
+        if (DraftDataManager::getTypeOfDraft() == "second_pick" && !DraftDataManager::isDraftEnded())
         {
             RefreshUI::RefreshPanel(al_id_panel::MAIN_PANEL, al_id::MAIN_PANEL_OUR_PICK_ACCEPT);
         }

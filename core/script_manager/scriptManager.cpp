@@ -43,8 +43,8 @@ void ScriptManager::setPickPattern(ScriptState state) {
 	}
 }
 
-// Совершение пика
 bool ScriptManager::Pick(const std::string& character) {
+
     if (isDraftComplete()) {
         std::cerr << "Draft is already complete.\n";
         return false;
@@ -52,6 +52,11 @@ bool ScriptManager::Pick(const std::string& character) {
 
     if (!pick_action || current_pick_queue >= current_pick_pattern.size() || !current_pick_pattern[current_pick_queue].first) {
         std::cerr << "It's not our turn to pick or ban.\n";
+        return false;
+    }
+
+    if (!DraftDataManager::isCharacterAvailable(character)) {
+        std::cerr << "Character " << character << " is not available for picking or banning.\n";
         return false;
     }
 
@@ -93,6 +98,11 @@ bool ScriptManager::EnemyPick(const std::string& character) {
     std::cout << "current_pick_queue" << current_pick_queue << std::endl;
     if (pick_action || current_pick_queue >= current_pick_pattern.size() || current_pick_pattern[current_pick_queue].first) {
         std::cerr << "It's not opponent's turn to pick or ban.\n";
+        return false;
+    }
+
+    if (!DraftDataManager::isCharacterAvailable(character)) {
+        std::cerr << "Character " << character << " is not available for picking or banning.\n";
         return false;
     }
 

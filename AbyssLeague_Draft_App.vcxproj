@@ -215,7 +215,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(VCPKG)\installed\x64-windows-static\lib;$(WXWIN)\lib\vc_x64_lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>opencv_core4.lib;opencv_imgcodecs4.lib;opencv_imgproc4.lib;opencv_highgui4.lib;opencv_videoio4.lib;opencv_features2d4.lib;opencv_calib3d4.lib;opencv_objdetect4.lib;opencv_dnn4.lib;boost_system-vc143-mt-x64-1_85.lib;boost_thread-vc143-mt-x64-1_85.lib;boost_chrono-vc143-mt-x64-1_85.lib;boost_filesystem-vc143-mt-x64-1_85.lib;boost_json-vc143-mt-x64-1_85.lib;libcurl.lib;minizip.lib;ws2_32.lib;wldap32.lib;Crypt32.lib;lz4.lib;Normaliz.lib;archive.lib;tesseract54.lib;openjp2.lib;gif.lib;leptonica-1.84.1.lib;libpng16.lib;libwebp.lib;libsharpyuv.lib;zlib.lib;bz2.lib;lzma.lib;zstd.lib;argon2.lib</AdditionalDependencies>
+      <AdditionalDependencies>opencv_core4.lib;opencv_imgcodecs4.lib;opencv_imgproc4.lib;opencv_highgui4.lib;opencv_videoio4.lib;opencv_features2d4.lib;opencv_calib3d4.lib;opencv_objdetect4.lib;opencv_dnn4.lib;boost_system-vc143-mt-x64-1_85.lib;boost_thread-vc143-mt-x64-1_85.lib;boost_chrono-vc143-mt-x64-1_85.lib;boost_filesystem-vc143-mt-x64-1_85.lib;boost_json-vc143-mt-x64-1_85.lib;libcurl.lib;minizip.lib;ws2_32.lib;wldap32.lib;Crypt32.lib;lz4.lib;Normaliz.lib;archive.lib;tesseract54.lib;openjp2.lib;gif.lib;leptonica-1.84.1.lib;libpng16.lib;libwebp.lib;libsharpyuv.lib;zlib.lib;bz2.lib;lzma.lib;zstd.lib;argon2.lib;libssl.lib;libcrypto.lib</AdditionalDependencies>
     </Link>
     <ResourceCompile>
       <AdditionalIncludeDirectories>$(WXWIN)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>

@@ -102,6 +102,14 @@
 #include "headers/citlali.h"
 #include "headers/lanyan.h"
 
+#include "headers/escoffier.h"
+#include "headers/iansan.h"
+#include "headers/ifa.h"
+#include "headers/mizuki.h"
+#include "headers/skirk.h"
+#include "headers/varesa.h"
+#include "headers/dahlia.h"
+
 #include "headers/traveler.h"
 
 // icons
@@ -201,6 +209,14 @@
 #include "headers/UI_AvatarIcon_Citlali.h"
 #include "headers/UI_AvatarIcon_Mavuika.h"
 #include "headers/UI_AvatarIcon_Lanyan.h"
+
+#include "headers/dahlia_115_icon.h"
+#include "headers/escoffier_112_icon.h"
+#include "headers/iansan_110_icon.h"
+#include "headers/ifa_113_icon.h"
+#include "headers/mizuki_109_icon.h"
+#include "headers/skirknew_114_icon.h"
+#include "headers/varesa_111_icon.h"
 
 #include "headers/Element_Anemo.h"
 #include "headers/Element_Cryo.h"
@@ -375,6 +391,14 @@ void ResourceManager::LoadAllCharSplashArts()
     LoadCharacterImage("Lanyan", lanyan_png, sizeof(lanyan_png));
     LoadCharacterImage("Traveler", traveler_png, sizeof(traveler_png));
 
+    LoadCharacterImage("Mizuki", mizuki_png, sizeof(mizuki_png));
+    LoadCharacterImage("Varesa", varesa_png, sizeof(varesa_png));
+    LoadCharacterImage("Iansan", iansan_png, sizeof(iansan_png));
+    LoadCharacterImage("Escoffier", escoffier_png, sizeof(escoffier_png));
+    LoadCharacterImage("Ifa", ifa_png, sizeof(ifa_png));
+    LoadCharacterImage("Skirk", skirk_png, sizeof(skirk_png));
+    LoadCharacterImage("Dahlia", dahlia_png, sizeof(dahlia_png));
+
 }
 
 void ResourceManager::LoadCharacterImage(const std::string& name, const unsigned char* data, size_t size) {
@@ -516,6 +540,14 @@ void ResourceManager::LoadAllCharacterIcons() {
     LoadCharacterImageICO("Mavuika", UI_AvatarIcon_Mavuika_png, sizeof(UI_AvatarIcon_Mavuika_png));
     LoadCharacterImageICO("Citlali", UI_AvatarIcon_Citlali_png, sizeof(UI_AvatarIcon_Citlali_png));
     LoadCharacterImageICO("Lanyan", UI_AvatarIcon_Lanyan_png, sizeof(UI_AvatarIcon_Lanyan_png));
+
+    LoadCharacterImageICO("Mizuki", mizuki_109_icon_png, sizeof(mizuki_109_icon_png));
+    LoadCharacterImageICO("Varesa", varesa_111_icon_png, sizeof(varesa_111_icon_png));
+    LoadCharacterImageICO("Iansan", iansan_110_icon_png, sizeof(iansan_110_icon_png));
+    LoadCharacterImageICO("Escoffier", escoffier_112_icon_png, sizeof(escoffier_112_icon_png));
+    LoadCharacterImageICO("Ifa", ifa_113_icon_png, sizeof(ifa_113_icon_png));
+    LoadCharacterImageICO("Skirk", skirknew_114_icon_png, sizeof(skirknew_114_icon_png));
+    LoadCharacterImageICO("Dahlia", dahlia_115_icon_png, sizeof(dahlia_115_icon_png));
 }
 
 

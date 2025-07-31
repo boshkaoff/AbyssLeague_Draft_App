@@ -8,6 +8,7 @@ DraftDataManager::PlayerData DraftDataManager::player1perm;
 DraftDataManager::PlayerData DraftDataManager::player2perm;
 std::string DraftDataManager::match_id;
 std::string DraftDataManager::jwt;
+DraftMode DraftDataManager::m_draftMode;
 std::string DraftDataManager::type_of_draft;
 bool DraftDataManager::m_draftEnded = false;
 std::set<std::string> DraftDataManager::combinedPool;
@@ -16,7 +17,24 @@ std::set<std::string> DraftDataManager::combinedPool;
 void DraftDataManager::Initialize(const nlohmann::json& jsonData) {
     try {
 
-        // Проверяем наличие ключей и извлекаем данные
+        if (jsonData["mode"].get<std::string>() == "edit_cost") {
+            InitCostChangeMode(jsonData);
+        }
+        else {
+            InitGame(jsonData);
+        }
+
+    }
+    catch (const std::exception& e) {
+        std::cerr << "Error parsing JSON: " << e.what() << std::endl;
+    }
+}
+
+void DraftDataManager::InitGame(const nlohmann::json& jsonData)
+{
+    try {
+
+        m_draftMode = DraftMode::DRAFT;
         if (jsonData.contains("jwt") && jsonData["jwt"].is_string()) {
             jwt = jsonData["jwt"].get<std::string>();
         }
@@ -79,6 +97,49 @@ void DraftDataManager::Initialize(const nlohmann::json& jsonData) {
 
         setPlayerData(1, firstPlayerNickname, firstPlayerCharacters);
         setPlayerData(2, secondPlayerNickname, secondPlayerCharacters);
+
+        for (const auto& charData : player1.charactersList) {
+            combinedPool.insert(charData.name);
+        }
+        for (const auto& charData : player2.charactersList) {
+            combinedPool.insert(charData.name);
+        }
+
+    }
+    catch (const std::exception& e) {
+        std::cerr << "Error parsing JSON: " << e.what() << std::endl;
+    }
+}
+
+void DraftDataManager::InitCostChangeMode(const nlohmann::json& jsonData)
+{
+    try {
+
+        m_draftMode = DraftMode::EDIT;
+        if (jsonData.contains("jwt") && jsonData["jwt"].is_string()) {
+            jwt = jsonData["jwt"].get<std::string>();
+        }
+        else {
+            throw std::runtime_error("Missing or invalid 'jwt'.");
+        }
+
+        std::string playerNickname;
+        std::vector<CharacterData> playerCharacters;
+
+        for (const auto& charData : jsonData["characters"]) {
+            CharacterData character;
+            character.name = charData["name"].get<std::string>();
+            character.constellations = charData["constellations"].get<int>();
+            character.level = charData["level"].get<int>();
+            character.element = charData["element"].get<std::string>();
+            character.rarity = charData["rarity"].get<int>();
+            playerCharacters.push_back(character);
+        }
+
+        setPlayerData(1, playerNickname, playerCharacters);
+
+        std::vector<CharacterData> secondPlayerCharacters;
+        setPlayerData(2, "", secondPlayerCharacters);
 
         for (const auto& charData : player1.charactersList) {
             combinedPool.insert(charData.name);

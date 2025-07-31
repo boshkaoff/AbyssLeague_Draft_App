@@ -5,6 +5,11 @@
 #include <set>
 #include <nlohmann/json.hpp>
 
+enum class DraftMode {
+    EDIT,
+    DRAFT
+};
+
 class DraftDataManager {
 public:
     struct CharacterData {
@@ -23,6 +28,9 @@ public:
     };
 
     static void Initialize(const nlohmann::json& jsonData);
+
+    static void InitGame(const nlohmann::json& jsonData);
+    static void InitCostChangeMode(const nlohmann::json& jsonData);
 
     static void setPlayerData(int playerNum, const std::string& nickname, const std::vector<CharacterData>& characters);
     static void setPlayerPick(int playerNum, const std::string& char_name);
@@ -59,4 +67,5 @@ private:
     static PlayerData player1perm;
     static PlayerData player2perm;
     static bool m_draftEnded;
+    static DraftMode m_draftMode;
 };

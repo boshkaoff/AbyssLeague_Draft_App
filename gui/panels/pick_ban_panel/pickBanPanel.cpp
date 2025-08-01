@@ -8,6 +8,7 @@
 
 #include "../../resources/resourceManager.hpp"
 #include "../../../core/data_manager/dataManager.hpp"
+#include "../../../core/logs/logs.h"
 
 const int BOX_WIDTH = 115;
 const int BOX_HEIGHT = 100;
@@ -134,6 +135,21 @@ void PickBanPanel::UpdateCharBoxes()
     int boxesPerRow = panelWidth / boxWidth;
     int currentBoxCount = 0;
 
+    std::sort(m_cachedCharBoxes.begin(), m_cachedCharBoxes.end(), [this](const CharBox& a, const CharBox& b) {
+
+        int orderA = elementOrder.count(a.GetElement()) ? elementOrder.at(a.GetElement()) : 999;
+        int orderB = elementOrder.count(b.GetElement()) ? elementOrder.at(b.GetElement()) : 999;
+
+        if (orderA != orderB)
+            return orderA < orderB;
+
+        //if (a.GetRarity() != b.GetRarity()) {
+        //    return a.GetRarity() > b.GetRarity(); // Сначала 5★, потом 4★
+        //}
+
+        return a.GetCharacterName() < b.GetCharacterName(); 
+        });
+
     // Применяем фильтр к объектам из кэша и расставляем их в сетке
     for (auto& box : m_cachedCharBoxes) {
         // Проверяем, соответствует ли элемент фильтру
@@ -222,15 +238,33 @@ void PickBanPanel::OnMouseClick(wxMouseEvent& event)
     // Корректируем позицию мыши с учетом скролла
     mousePos.y += m_scrollOffset;
 
-    for (size_t i = 0; i < m_charBoxes.size(); ++i) {
-        if (m_charBoxes[i]->IsMouseOver(mousePos) && m_charBoxes[i]->isActive()) {
-            if (selectedBoxIndex != -1) {
-                m_charBoxes[selectedBoxIndex]->Select(false);
+    if (!m_isEditMode) {
+        for (size_t i = 0; i < m_charBoxes.size(); ++i) {
+            if (m_charBoxes[i]->IsMouseOver(mousePos) && m_charBoxes[i]->isActive()) {
+                if (selectedBoxIndex != -1) {
+                    m_charBoxes[selectedBoxIndex]->Select(false);
+                }
+                selectedBoxIndex = i;
+                m_charBoxes[selectedBoxIndex]->Select(true);
+                break;
+                Refresh();
             }
-            selectedBoxIndex = i;
-            m_charBoxes[selectedBoxIndex]->Select(true);
-            break;
-            Refresh();
+        }
+    }
+    else {
+        for (size_t i = 0; i < m_charBoxes.size(); ++i) {
+            if (m_charBoxes[i]->IsMouseOver(mousePos)) {
+                if (!m_charBoxes[i]->IsGray()) {
+                    m_charBoxes[i]->SetGray();
+                    LOG_INFO("Setting gray");
+                }
+                else {
+                    m_charBoxes[i]->SetNotGray();
+                    LOG_INFO("Setting not gray");
+                }
+                Refresh(); 
+                break;
+            }
         }
     }
     Refresh();
@@ -278,6 +312,14 @@ void PickBanPanel::ResetChoose()
     }
 
     Refresh();
+}
+
+void PickBanPanel::SetEditMode()
+{
+    m_isEditMode = true;
+    for (size_t i = 0; i < m_charBoxes.size(); i++) {
+        m_charBoxes[i]->SetEditMode();
+    }
 }
 
 

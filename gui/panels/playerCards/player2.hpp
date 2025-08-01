@@ -12,10 +12,12 @@ public:
     void Render(wxGraphicsContext* gc, const wxPoint& position, const wxSize& size, const wxString& playerName);
     void SetActive(const bool active);
     bool IsActive() { return m_active; }
+    void Hide();
 
 private:
 
     bool m_active;
+    bool m_isHide = false;
 
     wxBitmap m_characterBitmap;
     wxBitmap m_starBitmap;

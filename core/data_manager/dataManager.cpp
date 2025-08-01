@@ -126,6 +126,13 @@ void DraftDataManager::InitCostChangeMode(const nlohmann::json& jsonData)
         }
 
         std::string playerNickname;
+        if (jsonData.contains("first_player") && jsonData["first_player"].is_string()) {
+            playerNickname = jsonData["first_player"].get<std::string>();
+        }
+        else {
+            throw std::runtime_error("Missing or invalid 'first_player' field");
+        }
+
         std::vector<CharacterData> playerCharacters;
 
         for (const auto& charData : jsonData["characters"]) {

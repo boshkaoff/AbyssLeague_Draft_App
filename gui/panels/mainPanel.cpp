@@ -12,7 +12,6 @@
 #include "../methods_id.h"
 #include "../panels_id.h"
 
-#include "../../core/data_manager/dataManager.hpp"
 #include "../../core/script_manager/scriptManager.hpp"
 
 #include "../resources/resourceManager.hpp"
@@ -36,12 +35,15 @@ MainPanel::MainPanel(wxWindow* parent)
     background_bitmap = ResourceManager::GetBackground();
     SetBackgroundStyle(wxBG_STYLE_PAINT);
     SetBackgroundColour(al_colors::BACKGROUND_COLOR);
+    DRAFT_MODE = DraftDataManager::GetModeType();
     InitUI();
     m_pulseTimer.SetOwner(this); 
     m_started = false; m_sendPing = false; m_draftEnded = false; m_pulseTimer.Start(120); 
     SetDoubleBuffered(true);
-    UpdateActivePlayers();
-    UpdateActivePickBox();
+    if (DRAFT_MODE == DraftMode::DRAFT) {
+        UpdateActivePlayers();
+        UpdateActivePickBox();
+    }
     Bind(wxEVT_LEFT_DOWN, &MainPanel::OnMouseLeftDown, this);
     Bind(wxEVT_COMMAND_BUTTON_CLICKED, &MainPanel::RefreshPanel, this, al_id::MAIN_PANEL_REFRESH);
     Bind(wxEVT_COMMAND_BUTTON_CLICKED, &MainPanel::UpdateActiveElements, this, al_id::MAIN_PANEL_UPDATE_PLAYERS_ACTIVE);
@@ -63,13 +65,25 @@ void MainPanel::InitUI()
     player_one = new PlayerBadge();
     player_two = new PlayerBadge2();
 
+    if (DRAFT_MODE == DraftMode::EDIT)
+        player_two->Hide();
+
     pick_ban_panel = new PickBanPanel(this);
     pick_ban_panel->Hide();
+
+    if (DRAFT_MODE == DraftMode::EDIT)
+        pick_ban_panel->SetEditMode();
+
+    std::string buttonName;
+    if (DRAFT_MODE == DraftMode::EDIT)
+        buttonName = "Save";
+    else
+        buttonName = "Confirm";
 
     confirm_action = new CustomButton(
         this,
         wxID_ANY,
-        "Confirm",
+        buttonName,
         wxPoint(1250, 135),
         wxSize(117, 33),
         wxColour(48, 49, 71),
@@ -78,7 +92,11 @@ void MainPanel::InitUI()
     );
     confirm_action->Hide();
     confirm_action->SetReenable();
-    Connect(confirm_action->GetId(), wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(MainPanel::OnConfirmAction));
+    
+    if (DRAFT_MODE == DraftMode::EDIT)
+        Connect(confirm_action->GetId(), wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(MainPanel::OnSave));
+    else
+        Connect(confirm_action->GetId(), wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(MainPanel::OnConfirmAction));
 
     int btnWidth = 117;
     int btnHeight = 33;
@@ -100,6 +118,9 @@ void MainPanel::InitUI()
         wxColour(19, 21, 27)
     );
     Connect(ready_button->GetId(), wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(MainPanel::OnReadyButton));
+
+    if (DRAFT_MODE == DraftMode::EDIT)
+        ready_button->Hide();
 
     for (int i = 0; i < 8; ++i) {
         player_box_vector.push_back(new PickBox());  
@@ -159,6 +180,14 @@ void MainPanel::InitUI()
     m_timerPanel->SetSize(wxSize(300, 120));
     m_timerPanel->SetPosition(wxPoint((GetSize().GetWidth() - 300) / 2, -40));
     m_timerPanel->Hide();
+
+    LOG_INFO("All done in init");
+    if (DRAFT_MODE == DraftMode::EDIT) {
+        pick_ban_panel->Show();
+        confirm_action->Show();
+        LOG_INFO("Creating special stuff for EDIT");
+        // create other stuff
+    }
 }
 
 void MainPanel::OnSize(wxSizeEvent& event)
@@ -202,29 +231,30 @@ void MainPanel::OnPaint(wxPaintEvent& event)
     gc->DrawRectangle(0, 0, 237, height);
     gc->DrawRectangle(width - 235, 0, 237, height);
 
- 
-    if (!m_started && m_sendPing) {
-        wxFont font(28, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false, "Noto Sans JP");
-        gc->SetFont(font, wxColour(229, 231, 255, 255));
+    if (DRAFT_MODE == DraftMode::DRAFT) {
+        if (!m_started && m_sendPing) {
+            wxFont font(28, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false, "Noto Sans JP");
+            gc->SetFont(font, wxColour(229, 231, 255, 255));
 
-        wxSize panelSize = GetClientSize();
+            wxSize panelSize = GetClientSize();
 
-        wxString text = "Waiting for opponent";
+            wxString text = "Waiting for opponent";
 
-        double textWidth, textHeight;
-        gc->GetTextExtent(text, &textWidth, &textHeight);
+            double textWidth, textHeight;
+            gc->GetTextExtent(text, &textWidth, &textHeight);
 
-        double posX = (panelSize.GetWidth() - textWidth) / 2.0;
-        double posY = (panelSize.GetHeight() - textHeight) / 2.0;
+            double posX = (panelSize.GetWidth() - textWidth) / 2.0;
+            double posY = (panelSize.GetHeight() - textHeight) / 2.0;
 
-        gc->DrawText(text, posX, posY);
-        
-        delete gc;
-        return;
-    }
-    else if (!m_started) {
-        delete gc;
-        return;
+            gc->DrawText(text, posX, posY);
+
+            delete gc;
+            return;
+        }
+        else if (!m_started) {
+            delete gc;
+            return;
+        }
     }
 
     if (background_bitmap.IsOk())
@@ -232,24 +262,24 @@ void MainPanel::OnPaint(wxPaintEvent& event)
         gc->DrawBitmap(background_bitmap, 0, 11, width, height);
     }
 
-    if (m_draftEnded) {
-        wxFont font(28, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false, "Noto Sans JP");
-        gc->SetFont(font, wxColour(229, 231, 255, 255));
+    if (DRAFT_MODE == DraftMode::DRAFT) {
+        if (m_draftEnded) {
+            wxFont font(28, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false, "Noto Sans JP");
+            gc->SetFont(font, wxColour(229, 231, 255, 255));
 
-        wxSize panelSize = GetClientSize();
+            wxSize panelSize = GetClientSize();
 
-        wxString text = "Draft ended";
+            wxString text = "Draft ended";
 
-        double textWidth, textHeight;
-        gc->GetTextExtent(text, &textWidth, &textHeight);
+            double textWidth, textHeight;
+            gc->GetTextExtent(text, &textWidth, &textHeight);
 
-        double posX = (panelSize.GetWidth() - textWidth) / 2.0;
-        double posY = (panelSize.GetHeight() - textHeight) / 2.0;
+            double posX = (panelSize.GetWidth() - textWidth) / 2.0;
+            double posY = (panelSize.GetHeight() - textHeight) / 2.0;
 
-        gc->DrawText(text, posX, posY);
+            gc->DrawText(text, posX, posY);
+        }
     }
-
-
 
     player_one->Render(gc, wxPoint(-10, -10), wxSize(280, 54), DraftDataManager::getNickname(1));
     player_two->Render(gc, wxPoint(width - 270, -10), wxSize(280, 54), DraftDataManager::getNickname(2));
@@ -262,38 +292,46 @@ void MainPanel::OnPaint(wxPaintEvent& event)
         el_b->Render(gc);
     }
 
-    for (auto el_b : player_section_buttons)
-    {
-        el_b->Render(gc);
+    if (DRAFT_MODE == DraftMode::DRAFT) {
+        for (auto el_b : player_section_buttons)
+        {
+            el_b->Render(gc);
+        }
     }
 
-    int yOffset = 60;
-    for (int i = 0; i < player_box_vector.size(); ++i) {
-        wxPoint position(-10, yOffset);
-        player_box_vector[i]->Render(gc, position, wxSize(240, 112));
-        yOffset += 112 + 6;
+    if (DRAFT_MODE == DraftMode::DRAFT) {
+        int yOffset = 60;
+        for (int i = 0; i < player_box_vector.size(); ++i) {
+            wxPoint position(-10, yOffset);
+            player_box_vector[i]->Render(gc, position, wxSize(240, 112));
+            yOffset += 112 + 6;
+        }
+
+        yOffset = 60;
+        for (int i = 0; i < enemy_box_vector.size(); ++i) {
+            wxPoint position(width - 230, yOffset);
+            enemy_box_vector[i]->Render(gc, position, wxSize(240, 112));
+            yOffset += 112 + 6;
+        }
+
+        int xOffset = 480;
+        for (int i = 0; i < player_box_ban_vector.size(); ++i) {
+            wxPoint position(xOffset, 10);
+            player_box_ban_vector[i]->Render(gc, position, wxSize(60, 60));
+            xOffset += 60 + 20;
+        }
+
+        xOffset = width - 700;
+        for (int i = 0; i < enemy_box_ban_vector.size(); ++i) {
+            wxPoint position(xOffset, 10);
+            enemy_box_ban_vector[i]->Render(gc, position, wxSize(60, 60));
+            xOffset += 60 + 20;
+        }
     }
 
-    yOffset = 60;
-    for (int i = 0; i < enemy_box_vector.size(); ++i) {
-        wxPoint position(width - 230, yOffset);
-        enemy_box_vector[i]->Render(gc, position, wxSize(240, 112));
-        yOffset += 112 + 6;
-    }
+    // RENDER ALL STUFF FOR EDIT
 
-    int xOffset = 480;
-    for (int i = 0; i < player_box_ban_vector.size(); ++i) {
-        wxPoint position(xOffset, 10);
-        player_box_ban_vector[i]->Render(gc, position, wxSize(60, 60));
-        xOffset += 60 + 20;
-    }
-
-    xOffset = width - 700;
-    for (int i = 0; i < enemy_box_ban_vector.size(); ++i) {
-        wxPoint position(xOffset, 10);
-        enemy_box_ban_vector[i]->Render(gc, position, wxSize(60, 60));
-        xOffset += 60 + 20;
-    }
+    //
 
     gc->SetBrush(wxBrush(wxColour(0, 0, 0, 0)));
     gc->SetPen(wxPen(wxColour(30, 37, 49), 2));
@@ -380,6 +418,11 @@ void MainPanel::OnConfirmAction(wxCommandEvent& event)
     pick_ban_panel->UpdatePickBoxes();
     UpdateActiveElements(event);
     Refresh();
+}
+
+void MainPanel::OnSave(wxCommandEvent& event)
+{
+    LOG_INFO("SAVED STUFF");
 }
 
 void MainPanel::EnemyPickAccept(wxCommandEvent& event)

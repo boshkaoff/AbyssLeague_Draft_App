@@ -20,6 +20,7 @@ public:
     void SetElementFilter(const std::string& element); 
     void UpdatePickBoxes();
     void ResetChoose();
+    void SetEditMode();
 
 private:
     void OnMouseWheel(wxMouseEvent& event);
@@ -33,6 +34,8 @@ private:
     void OnPaint(wxPaintEvent& event);
     void OnMouseClick(wxMouseEvent& event);
 
+    bool m_isEditMode;
+
     std::vector<CharBox*> m_charBoxes;   
     std::vector<CharBox> m_cachedCharBoxes;
     int selectedBoxIndex = -1;
@@ -45,6 +48,16 @@ private:
     int m_targetScrollOffset = 0;
     int m_maxScrollOffset = 0;
     wxTimer m_scrollTimer;
+
+    std::unordered_map<std::string, int> elementOrder = {
+        {"Pyro",   0},
+        {"Cryo",   1},
+        {"Electro",2},
+        {"Hydro",  3},
+        {"Geo",  4},
+        {"Anemo",    5},
+        {"Dendro", 6}
+    };
 
     wxDECLARE_EVENT_TABLE();
 };

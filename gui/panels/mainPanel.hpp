@@ -5,6 +5,8 @@
 
 #include <vector>
 
+#include "../../core/data_manager/dataManager.hpp"
+
 #include "../custom_elements/MiniButton.hpp"
 #include "../custom_elements/sectionButton.hpp"
 #include "../custom_elements/pickBox/pickBox.hpp"
@@ -58,6 +60,7 @@ private:
 
     void OnCloseButton(wxCommandEvent& event);
     void OnConfirmAction(wxCommandEvent& event);
+    void OnSave(wxCommandEvent& event);
     void OnReadyButton(wxCommandEvent& event);
 
     void EnemyPickAccept(wxCommandEvent& event);
@@ -65,6 +68,8 @@ private:
     void DraftEnded();
 
     void OnPulseTimer(wxTimerEvent& event);
+
+    DraftMode DRAFT_MODE;
 
     wxTimer m_pulseTimer;
     int m_pulseAlpha;

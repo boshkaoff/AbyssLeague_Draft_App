@@ -1,6 +1,8 @@
 ﻿#include "charBox.hpp"
 #include "../../core/data_manager/dataManager.hpp"
 
+#include "../../core/logs/logs.h"
+
 CharBox::CharBox(const wxBitmap& characterImage, const wxBitmap& elementIcon, const wxPoint& position, const wxSize& size, int group_id, const std::string& charName)
     : m_characterImage(characterImage), m_elementIcon(elementIcon), m_position(position), m_size(size), m_group_id(group_id), m_charName(charName)
 {
@@ -19,6 +21,20 @@ void CharBox::Render(wxGraphicsContext* gc)
         m_glowColor = wxColour(71, 168, 232);
     }
 
+    if (m_isEditMode) {
+        if (m_isActiveForEdit) {
+            backgroundColor = wxColour(48, 49, 71);
+            m_glowColor = wxColour(71, 168, 232);
+        }
+        else {
+            backgroundColor = wxColour(6, 18, 22);
+            m_glowColor = wxColour(200, 200, 200);
+        }
+    }
+
+    if (m_isEditMode)
+        RenderGlow(gc);
+
     // Цвет для выбранного состояния
     if (m_isSelected || m_status != CharacterStatus::Available) {
         RenderGlow(gc);
@@ -34,15 +50,29 @@ void CharBox::Render(wxGraphicsContext* gc)
         {
             wxImage characterImage = m_characterImage.ConvertToImage();
             wxImage resizedImage = characterImage.Rescale(128, 128, wxIMAGE_QUALITY_HIGH);
-            m_resizedCharacterImage = wxBitmap(resizedImage);
+            m_resizedCharacterImageOriginal = wxBitmap(resizedImage);
+            m_resizedCharacterImage = m_resizedCharacterImageOriginal;
             m_imageResized = true;
         }
+
         if (!m_imageGray && (m_status == CharacterStatus::Picked || m_status == CharacterStatus::Banned)) {
             wxImage characterImage = m_resizedCharacterImage.ConvertToImage();
             characterImage = characterImage.ConvertToGreyscale(); 
             m_resizedCharacterImage = wxBitmap(characterImage);
             m_imageGray = true;
         }
+
+        if (m_isEditMode) {
+            if (m_isActiveForEdit) {
+                m_resizedCharacterImage = m_resizedCharacterImageOriginal;
+            }
+            else {
+                wxImage grayImage = m_resizedCharacterImageOriginal.ConvertToImage();
+                grayImage = grayImage.ConvertToGreyscale();
+                m_resizedCharacterImage = wxBitmap(grayImage);
+            }
+        }
+
         wxPoint charImagePos(m_position.x + 7.5, m_position.y);
         gc->DrawBitmap(m_resizedCharacterImage, charImagePos.x, charImagePos.y, m_size.y, m_size.y);
     }
@@ -189,6 +219,28 @@ void CharBox::SetInactive()
     m_isSelected = false;
 }
 
+void CharBox::SetNotGray()
+{
+    LOG_INFO("Set NOT");
+    m_isActiveForEdit = false;
+}
+
+void CharBox::SetGray()
+{
+    LOG_INFO("Set GRAY");
+    m_isActiveForEdit = true;
+}
+
+bool CharBox::IsGray()
+{
+    return m_isActiveForEdit;
+}
+
+void CharBox::SetEditMode()
+{
+    m_isEditMode = true;
+}
+
 bool CharBox::isActive() const
 {
     if (m_status == CharacterStatus::Available) {
@@ -201,8 +253,16 @@ bool CharBox::isActive() const
 
 void CharBox::RenderGlow(wxGraphicsContext* gc)
 {
-    const int numIterations = 10;  // Количество итераций для свечения
-    const int maxGlowOffset = 25;  // Максимальный размер свечения
+    int numIterations;
+    int maxGlowOffset;
+    if (m_isEditMode) {
+        numIterations = 10;
+        maxGlowOffset = 15;
+    }
+    else {
+        numIterations = 10;
+        maxGlowOffset = 25;
+    }
 
     for (int i = 0; i < numIterations; ++i)
     {

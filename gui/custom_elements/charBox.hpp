@@ -41,8 +41,15 @@ public:
     void SetRightConsts(const int num) { m_rightConsts = num; }
 
     void SetInactive();
+
+    void SetNotGray();
+    void SetGray();
+
+    void SetEditMode();
     
     bool isActive() const;
+
+    bool IsGray();
 
 private:
 
@@ -56,6 +63,7 @@ private:
     int m_group_id;
     std::string m_charName;
     std::string m_charElement;
+    wxBitmap m_resizedCharacterImageOriginal;
     wxBitmap m_resizedCharacterImage;
     wxBitmap m_resizedElementIcon;
 
@@ -67,10 +75,15 @@ private:
     bool m_iconResized = false;
     bool m_glowCached = false;
     bool m_imageGray = false;
+    
+    bool m_isActiveForEdit = true;
+    
+    bool m_isEditMode = false;
 
     wxColour m_glowColor;
     CharacterStatus m_status = CharacterStatus::Available;
     bool m_isSelected = false;
     bool m_ownerLabel_one = false; 
     bool m_ownerLabel_two = false;
+
 };

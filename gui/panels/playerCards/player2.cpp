@@ -17,6 +17,9 @@ PlayerBadge2::PlayerBadge2() : m_active(false)
 void PlayerBadge2::Render(wxGraphicsContext* gc, const wxPoint& position, const wxSize& size, const wxString& playerName)
 {
 
+    if (m_isHide)
+        return;
+
     if (m_active)
     {
         const int numIterations = 20;  // Количество итераций для свечения
@@ -70,4 +73,9 @@ void PlayerBadge2::SetActive(const bool active)
         wxCommandEvent buttonEvent(wxEVT_COMMAND_BUTTON_CLICKED, al_id::MAIN_PANEL_REFRESH);
         wxPostEvent(panel, buttonEvent);
     }
+}
+
+void PlayerBadge2::Hide()
+{
+    m_isHide = true;
 }

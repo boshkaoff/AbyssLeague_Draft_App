@@ -35,6 +35,7 @@ void DraftDataManager::InitGame(const nlohmann::json& jsonData)
     try {
 
         m_draftMode = DraftMode::DRAFT;
+
         if (jsonData.contains("jwt") && jsonData["jwt"].is_string()) {
             jwt = jsonData["jwt"].get<std::string>();
         }
@@ -116,6 +117,7 @@ void DraftDataManager::InitCostChangeMode(const nlohmann::json& jsonData)
     try {
 
         m_draftMode = DraftMode::EDIT;
+
         if (jsonData.contains("jwt") && jsonData["jwt"].is_string()) {
             jwt = jsonData["jwt"].get<std::string>();
         }

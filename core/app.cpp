@@ -1,7 +1,6 @@
 ﻿#include "app.hpp"
 #include "../gui/mainWindow.hpp"
 #include "../gui/resources/resourceManager.hpp"
-#include "data_manager/dataManager.hpp"
 #include "script_manager/scriptManager.hpp"
 #include "../web/draft_cummunicator/draftCommunicator.hpp"
 #include "../web/web_socket/webSocket.hpp"
@@ -23,7 +22,7 @@ void SetupConsole() {
 
 bool MyApp::OnInit() {
 
-    //SetupConsole();
+    SetupConsole();
 
 #ifndef DEBUG_MY_OWN
     if (argc > 1) {
@@ -54,6 +53,7 @@ bool MyApp::OnInit() {
         else {
             std::cout << "Temporary file deleted successfully." << std::endl;
         }
+        InitializeMutexInstanse();
 #endif
 #ifdef DEBUG_MY_OWN
 
@@ -77,6 +77,7 @@ bool MyApp::OnInit() {
 
 #endif // DEBUG_MY_OWN
 
+
         wxInitAllImageHandlers();
 
         ResourceManager::Initialize();
@@ -87,18 +88,10 @@ bool MyApp::OnInit() {
 #ifndef DEBUG_MY_OWN
         WebSocketManager::startWebSocketConnection();
 #endif
-        auto draft_type = DraftDataManager::getTypeOfDraft();
-        ScriptState state;
-        if (draft_type == "first_pick") {
-            state = ScriptState::First;
-        }
-        else
-        {
-            state = ScriptState::Second;
-        }
 
-        ScriptManager::StartScript(state);
-        MainFrame* m_mainWindow = new MainFrame("AbyssLeague draft");
+        StartApp(DraftDataManager::GetModeType());
+
+        MainFrame* m_mainWindow = new MainFrame("AbyssLeagueDraft");
         wxIcon icon("IDI_APP_ICON", wxBITMAP_TYPE_ICO_RESOURCE);
         m_mainWindow->SetIcon(icon);
 #ifndef  DEBUG_MY_OWN
@@ -110,4 +103,41 @@ bool MyApp::OnInit() {
 #endif // ! DEBUG_MY_OW
 
     return true;
+}
+
+void MyApp::StartApp(DraftMode mode)
+{
+    if (mode == DraftMode::DRAFT) {
+        auto draft_type = DraftDataManager::getTypeOfDraft();
+        ScriptState state;
+        if (draft_type == "first_pick") {
+            state = ScriptState::First;
+        }
+        else
+        {
+            state = ScriptState::Second;
+        }
+
+        ScriptManager::StartScript(state);
+    }
+    else {
+
+    }
+}
+
+void MyApp::InitializeMutexInstanse()
+{
+    m_hMutex = CreateMutexA(NULL, FALSE, "AbyssLeagueInstanseDraftI");
+
+    if (GetLastError() == ERROR_ALREADY_EXISTS) {
+        wxMessageDialog dlg(
+            nullptr,
+            "AbyssLeague Draft is already running on this PC.\n"
+            "Please close the other instance before starting a new one.",
+            "AbyssLeague Draft Already Running",
+            wxOK | wxICON_ERROR | wxCENTRE
+        );
+        dlg.ShowModal();
+        wxTheApp->Exit();
+    }
 }

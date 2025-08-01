@@ -32,6 +32,8 @@ public:
     static void InitGame(const nlohmann::json& jsonData);
     static void InitCostChangeMode(const nlohmann::json& jsonData);
 
+    static DraftMode GetModeType() { return m_draftMode; }
+
     static void setPlayerData(int playerNum, const std::string& nickname, const std::vector<CharacterData>& characters);
     static void setPlayerPick(int playerNum, const std::string& char_name);
     static void setPlayerBan(int playerNum, const std::string& char_name);

@@ -187,7 +187,12 @@ void MainPanel::InitUI()
         confirm_action->Show();
         LOG_INFO("Creating special stuff for EDIT");
         // create other stuff
+
+        std::vector<wxString> systems = { "AbyssLeague", "FightClub", "AbyssAscend" };
+        m_SysChoseTabs = new SystemChooseTab(this, wxPoint(0, 50), systems, 200, 50);
     }
+
+
 }
 
 void MainPanel::OnSize(wxSizeEvent& event)
@@ -330,6 +335,10 @@ void MainPanel::OnPaint(wxPaintEvent& event)
     }
 
     // RENDER ALL STUFF FOR EDIT
+
+    if (DRAFT_MODE == DraftMode::EDIT) {
+        //m_SysChoseTabs->Render(gc);
+    }
 
     //
 

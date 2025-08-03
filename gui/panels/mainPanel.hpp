@@ -11,6 +11,7 @@
 #include "../custom_elements/sectionButton.hpp"
 #include "../custom_elements/pickBox/pickBox.hpp"
 #include "../custom_elements/Button.hpp"
+#include "../custom_elements/tabs_for_system/sys_chose_tab.hpp"
 
 #include "playerCards/player.hpp"
 #include "playerCards/player2.hpp"
@@ -90,6 +91,8 @@ private:
     CustomButton* confirm_action;
     CustomButton* ready_button;
     TimerPanel* m_timerPanel;
+
+    SystemChooseTab* m_SysChoseTabs;
 
     std::vector<PickBox*> player_box_vector;
     std::vector<PickBox*> enemy_box_vector;

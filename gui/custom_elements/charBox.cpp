@@ -32,7 +32,7 @@ void CharBox::Render(wxGraphicsContext* gc)
         }
     }
 
-    if (m_isEditMode)
+    if (m_isEditMode && m_isActiveForEdit)
         RenderGlow(gc);
 
     // Цвет для выбранного состояния
@@ -92,7 +92,8 @@ void CharBox::Render(wxGraphicsContext* gc)
 
     int sizeConstBox = 20;    
     gc->SetPen(wxPen(wxColour(255, 255, 255, 200), 1));
-    if (m_ownerLabel_one && m_leftConsts >= 0) {
+
+    if ((m_ownerLabel_one && m_leftConsts >= 0) && m_isActiveForEdit) {
         gc->SetBrush(wxBrush(wxColour(71, 168, 232, 255)));
         gc->DrawRoundedRectangle(m_position.x, m_position.y, sizeConstBox, sizeConstBox, 3);
 
@@ -137,6 +138,13 @@ void CharBox::Render(wxGraphicsContext* gc)
 
         // Рисуем текст
         gc->DrawText(text, centeredX + 1, centeredY);
+    }
+
+    gc->SetBrush(wxBrush(wxColour(0, 0, 0, 165)));
+    gc->SetPen(*wxTRANSPARENT_PEN);
+    if (m_isEditMode && !m_isActiveForEdit) {
+        gc->DrawRoundedRectangle(m_position.x, m_position.y, m_size.x, m_size.y, 10);
+        gc->DrawRoundedRectangle(m_position.x, m_position.y, sizeConstBox, sizeConstBox, 3);
     }
 
 }

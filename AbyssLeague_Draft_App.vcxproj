@@ -231,6 +231,7 @@
     <ClCompile Include="gui\custom_elements\charBox.cpp" />
     <ClCompile Include="gui\custom_elements\sectionButton.cpp" />
     <ClCompile Include="gui\custom_elements\MiniButton.cpp" />
+    <ClCompile Include="gui\custom_elements\tabs_for_system\sys_chose_tab.cpp" />
     <ClCompile Include="gui\handler\ui_refresh.cpp" />
     <ClCompile Include="gui\mainWindow.cpp" />
     <ClCompile Include="gui\custom_elements\pickBox\pickBox.cpp" />
@@ -257,6 +258,7 @@
     <ClInclude Include="gui\custom_elements\charBox.hpp" />
     <ClInclude Include="gui\custom_elements\sectionButton.hpp" />
     <ClInclude Include="gui\custom_elements\MiniButton.hpp" />
+    <ClInclude Include="gui\custom_elements\tabs_for_system\sys_chose_tab.hpp" />
     <ClInclude Include="gui\handler\ui_refresh.hpp" />
     <ClInclude Include="gui\mainWindow.hpp" />
     <ClInclude Include="gui\methods_id.h" />

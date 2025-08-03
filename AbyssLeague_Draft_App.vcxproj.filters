@@ -78,6 +78,9 @@
     <ClCompile Include="gui\handler\ui_refresh.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="gui\custom_elements\tabs_for_system\sys_chose_tab.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core\app.hpp">
@@ -759,6 +762,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="gui\resources\headers\UI_AvatarIcon_Lanyan.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="gui\custom_elements\tabs_for_system\sys_chose_tab.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

@@ -214,6 +214,70 @@ std::string ServerCommunicator::send_post_request_with_token(
 
 }
 
+std::string ServerCommunicator::send_patch_request_with_token(
+    const std::string& server,
+    const std::string& port,
+    const std::string& target,
+    const std::string& body,
+    const std::string& token
+)
+{
+
+    try {
+        // Создаем SSL-поток (stream) с использованием уже настроенных io_context и ssl_context
+        boost::beast::ssl_stream<boost::beast::tcp_stream> stream(io_context, ssl_context);
+
+        // Настраиваем SNI (Server Name Indication)
+        if (!SSL_set_tlsext_host_name(stream.native_handle(), server.c_str())) {
+            throw std::runtime_error("Error setting SNI hostname");
+        }
+
+        // Резолвим DNS и подключаемся
+        boost::asio::ip::tcp::resolver resolver(io_context);
+        auto const results = resolver.resolve(server, port);
+        boost::beast::get_lowest_layer(stream).connect(results);
+
+        // Выполняем SSL рукопожатие
+        stream.handshake(boost::asio::ssl::stream_base::client);
+
+        // Формируем HTTP POST запрос
+        boost::beast::http::request<boost::beast::http::string_body> req{ boost::beast::http::verb::patch, target, 11 };
+        req.set(boost::beast::http::field::host, server);
+        req.set(boost::beast::http::field::content_type, "application/json");
+        req.set(boost::beast::http::field::authorization, token);
+        req.set(boost::beast::http::field::user_agent, BOOST_BEAST_VERSION_STRING);
+        req.body() = body;
+        req.prepare_payload();
+
+        // Отправляем запрос
+        boost::beast::http::write(stream, req);
+
+        // Читаем ответ
+        boost::beast::flat_buffer buffer;
+        boost::beast::http::response<boost::beast::http::string_body> res;
+        boost::beast::http::read(stream, buffer, res);
+
+        // Закрываем соединение
+        boost::beast::error_code ec;
+        stream.shutdown(ec);
+
+        // Игнорируем EOF и stream_truncated
+        if (ec == boost::asio::error::eof || ec == boost::asio::ssl::error::stream_truncated) {
+            ec = {};
+        }
+        if (ec) {
+            throw boost::beast::system_error{ ec };
+        }
+
+        return res.body();
+    }
+    catch (const std::exception& e) {
+        std::cerr << "Error during HTTPS POST request: " << e.what() << std::endl;
+        return "";
+    }
+
+}
+
 std::string ServerCommunicator::send_get_request_with_token(
     const std::string& server,
     const std::string& port,

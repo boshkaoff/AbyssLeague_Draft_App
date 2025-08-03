@@ -75,6 +75,14 @@ public:
         const std::string& token
     );
 
+    std::string send_patch_request_with_token(
+        const std::string& server,
+        const std::string& port,
+        const std::string& target,
+        const std::string& body,
+        const std::string& token
+    );
+
     std::string send_get_request_with_token(
         const std::string& server,
         const std::string& port,
